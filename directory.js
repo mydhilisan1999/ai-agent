@@ -1,6 +1,6 @@
-/* Second page: the AI agent directory. Six glass spheres on a floor, one big white cat watching from behind.
-   The cat lives in ambassador.js and keeps its own clock, which nothing in the carousel, the hover or the popup ever touches,
-   so its entrance can only play once per page load. Here it is only placed and shown through the scanlines.
+/* Second page: the AI agent directory. A dark laboratory: a big white kitten, and six glass spheres on an orbit around it.
+   The kitten lives in ambassador.js and keeps its own clock, which nothing in the carousel, the hover or the popup ever touches,
+   so nothing on the page can disturb it. Here it is only placed and shown through the scanlines and the glitch.
    The carousel is one number, `pos`: the agent at the front. Everything else (place, size, light, spin) is worked out from it.
    WebGL 2, no libraries. Lengths called "design px" are pixels of the 1672 x 941 reference picture. */
 (function () {
@@ -27,9 +27,7 @@
       can: [['5f005f005f005f', 'Splits goals into small steps'], ['407e7e7e404040', 'Sets milestones and dates'], ['1c3e363e1c0808', 'Replans when things change']] },
   ];
   const N = AGENTS.length, two = (n) => String(n).padStart(2, '0'), wrap = (n) => ((n % N) + N) % N;
-  /* Where each paw hangs inside its ball, in radii from the middle, y up. Always the same place */
-  const PAWS = { Nomi: [-0.27, 0.24], Atlas: [0.3, 0.27], Pixel: [-0.29, -0.25], Byte: [0.34, -0.2], Penny: [0.09, 0.36], Scout: [-0.08, -0.36] };
-  AGENTS.forEach((a) => { a.paw = PAWS[a.name]; a.rgb = [1, 3, 5].map((i) => parseInt(a.colour.substr(i, 2), 16) / 255); });
+  AGENTS.forEach((a) => { a.rgb = [1, 3, 5].map((i) => parseInt(a.colour.substr(i, 2), 16) / 255); });
   const icon = (hex) => { let d = ''; for (let y = 0; y < 7; y++) { const row = parseInt(hex.substr(y * 2, 2), 16); for (let x = 0; x < 7; x++) if (row >> (6 - x) & 1) d += `M${x} ${y}h1v1h-1z`; } return `<svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path d="${d}"/></svg>`; };
   const letters = (el, text) => { el.innerHTML = `<span class="sr">${text}</span>` + window.NomiPixels(text); };
 
@@ -74,7 +72,11 @@
   orb.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') inside = true; });
   orb.addEventListener('pointerdown', () => { inside = true; wake(); }); /* on touch the paw shows while the finger is down */
   for (const k of ['pointerleave', 'pointercancel']) orb.addEventListener(k, () => { inside = false; wake(); });
-  orb.addEventListener('click', () => { if (ready() && !swiped) open(); });
+  let tapped = 0; /* a finger cannot hover: a tap lights the paw first, then opens the agent */
+  orb.addEventListener('click', (e) => {
+    if (!ready() || swiped || tapped) return; if (e.pointerType !== 'touch' || still) { open(); return; }
+    const who = active; inside = true; wake(); tapped = setTimeout(() => { tapped = 0; if (ready() && active === who) open(); else inside = false; }, 700);
+  });
   $('.dir-explore').addEventListener('click', () => { if (ready()) open(); });
 
   /* ---------- Popup ---------- */
@@ -94,33 +96,33 @@
 
   /* ---------- Layout: where the row of spheres and the cat go for this screen ---------- */
   let L = null, cat3 = null;
+  /* The orbit. Six places on an ellipse seen from a little above; place 0 is the front one, the others are to its right (1, 2, 3) and left (-1, -2).
+     Degrees from the nearest point of the ellipse, and size compared with the front sphere */
+  const ANGLE = [-30, 4, 39, 79, 243, 289], SIZE = [1, 0.57, 0.49, 0.4, 0.34, 0.42];
   function layout() {
-    const W = root.clientWidth, H = root.clientHeight, u = Math.min(H / 941, W / 1500), head = $('.dir-head').offsetTop + $('.dir-head').offsetHeight;
-    let R, cy, xs, rs, up, cat;
-    if (W >= 900) { /* as in the reference picture */
-      const k = Math.min(W / 1672, u * 1.25);
-      R = 134 * u; cy = H * 0.546; xs = [326 * k, 562 * k]; rs = [0.63, 0.535]; up = [36 * u, 48 * u]; cat = [W / 2 + 10 * u, 1.95 * u];
-    } else {
-      /* The sphere hangs just under the cat's nose, so the face is never covered */
-      const phone = W < 600, top = head - (phone ? 4 : 0), low = H - (phone ? 190 : 232); R = phone ? Math.min(W * 0.235, H * 0.125) : Math.min(W * 0.15, H * 0.135);
-      const room = low - 2 * R - top, fit = Math.min(W / (phone ? 640 : 880), room / 288), s = Math.max(fit, W / (phone ? 1100 : 1250)), beside = clamp((s - fit) / s * 1.6, 0, 1); /* beside: a short window, so the cat rises next to the heading */
-      cy = low - R - Math.max(0, room - 288 * s) * 0.65; cat = [W * (0.5 + 0.19 * beside), Math.max(Math.min((cy + R - top) / 296, W / 215), phone ? W / 330 : beside > 0 ? Math.min(W / 330, (cy + R - 64) / 285) : 0)]; xs = phone ? [W * 0.45, W * 0.8] : [W * 0.278, W * 0.462]; rs = phone ? [0.52, 0.42] : [0.6, 0.48]; up = [R * 0.27, R * 0.36];
+    const W = root.clientWidth, H = root.clientHeight, card = $('.dir-card'), u = Math.min(H / 941, W / 1672), wide = W >= 900;
+    let R, orbit, cat;
+    if (wide) { /* heading and panel on the left, the kitten on the right with the orbit around it */
+      const x = W * 0.61, rx = Math.min(W * 0.263, 470 * u), base = H * 0.68;
+      R = 122 * u; orbit = { x, y: base, rx, ry: 188 * u }; cat = [x + 112 * u, 2.3 * u, base + 158 * u];
+    } else { /* heading on top, then the kitten and its orbit, then the panel */
+      const phone = W < 600, head = $('.dir-head').offsetTop + $('.dir-head').offsetHeight, low = card.offsetTop - (phone ? 16 : 26);
+      R = Math.min(W * (phone ? 0.148 : 0.125), H * 0.115); const ry = R * 1.25, y = low - ry * 0.87, floor = low - 4;
+      orbit = { x: W * (phone ? 0.545 : 0.54), y, rx: W * (phone ? 0.4 : 0.41), ry }; cat = [W * (phone ? 0.6 : 0.665), Math.min((floor - (phone ? head + 6 : 34)) / 274, W / (phone ? 250 : 348)), floor];
     }
-    const r3 = R * rs[1] * 0.94, floor = cy + R;
-    L = { W, H, R, floor, cat, x: [0, xs[0], xs[1], Math.max(W / 2 + r3 * 1.7, xs[1] + r3 * 2)], r: [R, R * rs[0], R * rs[1], r3], f: [0, up[0], up[1], up[1] * 1.08] };
-    if (cat3) cat3.layout((W - cat[0]) / cat[1]);
-    const set = (k, v) => root.style.setProperty(k, v + 'px'); set('--orb', 2 * R); set('--orb-y', cy); set('--floor', floor);
+    L = { W, H, R, cat, orbit, pool: [cat[0] * 0.5 + orbit.x * 0.5, orbit.y + orbit.ry * 0.35, orbit.rx * 1.15, orbit.ry * 1.25] };
+    const a = ANGLE[0] * Math.PI / 180, set = (k, v) => root.style.setProperty(k, v + 'px'), floor = orbit.y + orbit.ry * Math.cos(a);
+    set('--orb', 2 * R); set('--orb-x', orbit.x + orbit.rx * Math.sin(a)); set('--orb-y', floor - R); set('--floor', floor);
   }
-  /* Smooth curve through the four resting places. x is odd (left mirrors right), the others are even */
-  const along = (v, d, odd) => {
-    const a = Math.min(3.2, Math.abs(d)), i = Math.min(2, Math.floor(a)), t = a - i, at = (n) => n < 0 ? (odd ? -v[-n] : v[-n]) : n > 3 ? 2 * v[3] - v[2] : v[n];
-    const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2), y = 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t);
-    return odd && d < 0 ? -y : y;
+  /* Smooth closed curve through the six places; `turn` is what one full round adds */
+  const along = (v, d, turn) => {
+    const i = Math.floor(d), t = d - i, at = (n) => v[wrap(n)] + Math.floor(n / N) * turn, p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
+    return 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t);
   };
   function place(i) {
-    let d = i - pos; d -= Math.round(d / N) * N; /* -3 to 3; both ends are off screen, so the jump from one to the other is never seen */
-    const r = along(L.r, d), floor = L.floor - along(L.f, d);
-    return { i, d, r, x: L.W / 2 + along(L.x, d, true), y: floor - r, floor, sel: 1 - ease(0, 1, Math.abs(d)) };
+    let d = i - pos; d -= Math.round(d / N) * N; /* -3 to 3 */
+    const o = L.orbit, a = along(ANGLE, d, 360) * Math.PI / 180, r = L.R * along(SIZE, d, 0), floor = o.y + o.ry * Math.cos(a), far = ease(0, 0.35, -Math.cos(a));
+    return { i, d, r, x: o.x + o.rx * Math.sin(a), y: floor - r, floor, far, sel: 1 - ease(0, 1, Math.abs(d)) }; /* far: on the far side, so behind the kitten */
   }
 
   /* ---------- Shaders ---------- */
@@ -130,13 +132,14 @@
   /* scene(): everything behind the glass. The spheres call it again with bent coordinates, which is what makes them refract */
   const SCENE = `#version 300 es
   precision highp float; in vec2 vPx; out vec4 o;
-  uniform vec2 uRes; uniform float uTime,uLoaded,uDpr; uniform sampler2D uCat; uniform vec3 uFrame; uniform vec4 uFoot[6];
+  uniform vec2 uRes; uniform float uTime,uLoaded,uDpr; uniform sampler2D uCat; uniform vec3 uFrame; uniform vec4 uFoot[6],uPool;
   float h1(float n){ return fract(sin(n*91.345)*47453.5453); }
   /* The moving cat, in its own units: x from its chest, y up from the floor. r is its light, a its outline */
   float lines=1.; /* the glass turns this down, or the bent scanlines would draw rings inside it */
-  vec4 rig(vec2 q){ vec2 uv=(q+vec2(110.,8.))/300.; return uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.?vec4(0.):texture(uCat,uv); }
+  vec4 rig(vec2 q){ vec2 uv=(q+vec2(150.,8.))/340.; return uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.?vec4(0.):texture(uCat,uv); }
+  float body(vec2 px){ return uLoaded*rig(vec2(px.x-uFrame.x,uFrame.y-px.y)/uFrame.z).a; }
   float cat(vec2 px){
-    vec2 q=vec2(px.x-uFrame.x,uFrame.y-px.y)/uFrame.z; if(uLoaded<.5||q.x<-190.||q.x>290.||q.y>300.||q.y<-70.) return 0.;
+    vec2 q=vec2(px.x-uFrame.x,uFrame.y-px.y)/uFrame.z; if(uLoaded<.5||q.x<-230.||q.x>290.||q.y>330.||q.y<-70.) return 0.;
     float fade=1.; if(q.y<0.){ fade=.17*exp(q.y*.045); q.y=-q.y; } /* a faint reflection in the floor */
     /* Scanlines as in the storyboard: about 40 over the whole cat, soft, and part of the picture rather than laid over it */
     float P=max(4.,uFrame.z*6.9)/uFrame.z, row=floor(q.y/P), f=fract(q.y/P)-.5, wave=cos(f*6.28318), step1=floor(uTime*9.), beat=floor(uTime*1.7+h1(row)*5.), r=h1(row*1.37+beat*.31);
@@ -155,16 +158,20 @@
     g+=.008*step(.5,fract(px.y/4.))*(.4+h1(row)); /* scanlines */
     float band=floor(px.y/12.), seg=floor((px.x+uTime*(h1(band)-.5)*20.)/(60.+200.*h1(band+3.))); /* faint broken dashes */
     g+=.016*step(.93,h1(band*3.1+seg*7.7))*smoothstep(.05,.45,abs(v.x));
-    float c=cat(px); g+=c*.72; vec3 col=vec3(g);
+    /* The room: a soft lamp behind the kitten, and its light lying on a polished floor */
+    vec2 lamp=(px-vec2(uPool.x,uPool.y-uPool.w*2.1))/vec2(uPool.z*1.15,uPool.w*2.6), lie=(px-uPool.xy)/uPool.zw; float ring=dot(lie,lie), below=smoothstep(-1.1,.1,lie.y);
+    g+=.04*exp(-dot(lamp,lamp)*1.5)+.05*below*exp(-ring*.75)*(.8+.2*cos(px.y*.8));
+    float c=cat(px); g+=c*.76; vec3 col=vec3(g);
     /* Where each ball meets the polished floor: a thin blade of light, and the ball's own faint reflection under it */
     for(int i=0;i<6;i++){ vec4 k=uFoot[i]; float R=k.z, s=k.w; vec2 e=vec2(px.x-k.x,px.y-k.y-R*mix(.15,.07,s))/R; if(abs(e.x)>2.4||e.y<-.35||e.y>1.6) continue;
+      float show=k.y<uFrame.y-uFrame.z*28.?1.-body(px):1.;
       float x2=e.x*e.x, ax=abs(e.x), one=1./R, dn=step(0.,e.y);
       col*=1.-.4*exp(-x2*1.4-e.y*e.y*60.);
       float w=.034*exp(-x2*1.5)+one*.7, big=exp(-e.y*e.y/(w*w))*exp(-x2*2.2)*.95+exp(-e.y*e.y/(one*one*1.6))*exp(-ax*1.7)*.3+exp(-x2*5.-e.y*e.y*70.)*.2;
       big+=dn*(exp(-x2*9.)*exp(-e.y*4.2)*.26+exp(-pow((ax-.66-.24*e.y)/.075,2.))*smoothstep(.03,.28,e.y)*exp(-e.y*2.7)*(e.x<0.?.42:.24));
       float v=.02+one*.6, arc=e.y+.05*max(0.,1.-x2/.2), sm=exp(-pow((ax-.37)/.13,2.)-e.y*e.y/(v*v))*.62+exp(-arc*arc/(one*one*1.4))*step(x2,.2)*.22+exp(-e.y*e.y/(one*one*1.4))*exp(-ax*2.)*.16;
       sm+=dn*(exp(-pow((ax-.6)/.09,2.))+.6*exp(-pow((ax-.3)/.08,2.)))*smoothstep(0.,.1,e.y)*exp(-e.y*3.4)*.07;
-      col+=mix(sm*.7,big,s); }
+      col+=mix(sm*.7,big,s)*show; }
     return col; }
   float dither(){ return (fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.; }
   `;
@@ -172,7 +179,7 @@
   /* One crystal ball. p is the point on the disc (-1 to 1, y up). From back to front: the room bent through the glass, the paw, then the reflections.
      The reflections are the ones in the reference picture, lifted out and made neutral (art/glass.jpg: left half the big ball, right half a small one) */
   const BALL = SCENE + `
-  uniform vec3 uBall; uniform float uSel,uSpin,uRoll,uHot,uGlassOn; uniform vec2 uPaw; uniform vec3 uTint; uniform sampler2D uGlass;
+  uniform vec3 uBall; uniform float uSel,uSpin,uRoll,uHot,uGlassOn,uFar; uniform vec3 uTint; uniform sampler2D uGlass;
   float ell(vec2 p,vec2 c,vec2 r,float a){ p-=c; float k=cos(a), s=sin(a); p=mat2(k,-s,s,k)*p; float q=length(p/r); return (q-1.)*min(r.x,r.y)*mix(1.,1.15,clamp(q-1.,0.,1.)); }
   float smin(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
   float paw2(vec2 p){ p.y+=.01; vec2 q=vec2(abs(p.x),p.y);
@@ -189,9 +196,9 @@
     /* Thick clear glass: a gentle lens in the middle, bent harder and harder through the wall, upside down at the very edge */
     lines=.12; float bend=.9-.2*r*r-1.72*pow(r,10.); vec3 col=scene(uBall.xy+p*vec2(1.,-1.)*uBall.z*bend)*mix(.86,.74,uSel);
     col*=1.-.4*smoothstep(.7,.9,r)*(1.-smoothstep(.93,1.,r));
-    /* The paw hangs inside. It is drawn before the reflections, so they pass in front of it, and through the same lens, so it bends with the glass */
+    /* The paw hangs in the middle of the ball. It is drawn before the reflections, so they pass in front of it, and through the same lens, so it bends with the glass */
     if(uHot>0.&&r<.96){
-      float s=.4*(.8+.2*uHot), keep=1.-smoothstep(.8,.96,r); vec2 q=(p*(1.03-.17*r*r)-uPaw)/s; q+=.012*vec2(sin(q.y*7.+1.),sin(q.x*6.));
+      float s=.98*(.78+.22*uHot), keep=1.-smoothstep(.8,.96,r); vec2 q=(p*(1.03-.17*r*r)+vec2(0.,.01))/s; q+=.012*vec2(sin(q.y*7.+1.),sin(q.x*6.));
       float d=paw2(q), aa=1.5*px/s, side=1e3; for(int i=1;i<5;i++) side=min(side,paw2(q+p*.05*float(i)));   /* its thickness, seen through the ball */
       vec3 deep=uTint*.4, face=mix(uTint,vec3(1.),.1+.16*smoothstep(-.1,-.4,q.y))*(.84+.12*smoothstep(.1,-.35,q.y));
       face+=mix(uTint,vec3(1.),.45)*exp(-abs(d)*42.)*.22;                                                         /* lit edge */
@@ -204,7 +211,7 @@
     a+=exp(-dot(p-vec2(-.5,.5),p-vec2(-.5,.5))*3.5)*mix(.012,.03,uSel);                                             /* soft sheen on the front */
     a+=smoothstep(1.-2.6*px-.006,1.-px,r)*mix(.16,.2,uSel);                                                      /* crisp outline at any size */
     col=col*(1.-.35*min(a,1.))+a;
-    float edge=clamp((1.-r)/px+.5,0.,1.); o=vec4(mix(vec3(max(halo,0.)),col+dither(),edge),edge); }`;
+    float edge=clamp((1.-r)/px+.5,0.,1.); o=vec4(mix(vec3(max(halo,0.)),col+dither(),edge),edge); if(uFar>0.) o*=1.-uFar*body(vPx); }`;
 
   /* ---------- Drawing ---------- */
   let gl = null, vao, back, ball, glass, glassy = 0, loaded = 0, scale = 1, visible = false, raf = 0, last = 0, clock = 0, slow = 0, fast = 0;
@@ -222,16 +229,16 @@
     const P = AGENTS.map((_, i) => place(i)), feet = new Float32Array(P.flatMap((p) => [p.x, p.floor, p.r, p.sel])), h = hot * hot * (3 - 2 * hot);
     for (const g of [back, ball]) {
       gl.useProgram(g.p); gl.uniform2f(g.u('uRes'), W, H); gl.uniform1f(g.u('uTime'), still ? 0.5 : clock); gl.uniform1f(g.u('uLoaded'), loaded); gl.uniform1f(g.u('uDpr'), dpr);
-      gl.uniform3f(g.u('uFrame'), L.cat[0] + cat3.x * L.cat[1], L.floor + 6, L.cat[1]); gl.uniform4fv(g.u('uFoot[0]'), feet);
+      gl.uniform3f(g.u('uFrame'), L.cat[0], L.cat[2], L.cat[1]); gl.uniform4f(g.u('uPool'), ...L.pool); gl.uniform4fv(g.u('uFoot[0]'), feet);
     }
     gl.useProgram(back.p); gl.disable(gl.BLEND); gl.uniform4f(back.u('uQuad'), 0, 0, W, H); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.useProgram(ball.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); 
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, glass); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(ball.u('uGlass'), 3); gl.uniform1f(ball.u('uGlassOn'), glassy);
     gl.uniform1f(ball.u('uSpin'), spin * Math.PI * 2); gl.uniform1f(ball.u('uRoll'), roll ? Math.sin(Math.PI * Math.min(1, roll.t / 0.8)) ** 2 : 0);
-    P.sort((a, b) => a.sel - b.sel || a.r - b.r).forEach((p) => {
+    P.sort((a, b) => a.floor - b.floor).forEach((p) => {
       const m = p.r * (1 + 0.62 * p.sel) + 2; if (p.x + m < 0 || p.x - m > W) return;
-      gl.uniform4f(ball.u('uQuad'), p.x - m, p.y - m, p.x + m, p.y + m); gl.uniform3f(ball.u('uBall'), p.x, p.y, p.r); gl.uniform1f(ball.u('uSel'), p.sel);
-      const a = AGENTS[p.i]; gl.uniform1f(ball.u('uHot'), p.i === lit ? h : 0); gl.uniform3f(ball.u('uTint'), ...a.rgb); gl.uniform2f(ball.u('uPaw'), ...a.paw); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.uniform4f(ball.u('uQuad'), p.x - m, p.y - m, p.x + m, p.y + m); gl.uniform3f(ball.u('uBall'), p.x, p.y, p.r); gl.uniform1f(ball.u('uSel'), p.sel); gl.uniform1f(ball.u('uFar'), p.far);
+      const a = AGENTS[p.i]; gl.uniform1f(ball.u('uHot'), p.i === lit ? h : 0); gl.uniform3f(ball.u('uTint'), ...a.rgb); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     });
   }
   /* Only the sphere at rest in front can light up; `lit` is the one that has, so a paw always leaves with its own sphere and two can never show */
@@ -241,8 +248,8 @@
   function frame(now) {
     raf = 0; if (!visible || document.hidden) { last = 0; return; }
     raf = requestAnimationFrame(frame);
-    const busy = roll || (cat3 && cat3.entering) || (hot > 0 && hot < 1) || (inside && ready() && hot < 1);
-    if (last && !busy && now - last < 30) return; /* 30 fps is plenty when only the breathing moves */
+    const busy = roll || (hot > 0 && hot < 1) || (inside && ready() && hot < 1);
+    if (last && !busy && now - last < 30) return; /* 30 fps is plenty when only the kitten's head and the glitch move */
     const gap = last ? (now - last) / 1000 : 0, dt = Math.min(0.05, gap); last = now;
     if (busy && gap) { if (gap > 0.03) { fast = 0; if (++slow > 14 && scale > 0.6) { scale -= 0.12; slow = 0; } } else if (++fast > 20) slow = 0; } /* keep it smooth on slower machines by drawing fewer pixels */
     clock += dt; if (loaded) cat3.step(dt);
@@ -260,10 +267,10 @@
     glass = gl.createTexture(); const pic = new Image();
     pic.onload = () => { gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, glass); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic); gl.generateMipmap(gl.TEXTURE_2D); for (const k of ['S', 'T']) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_WRAP_' + k], gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.activeTexture(gl.TEXTURE0); glassy = 1; draw(); };
     pic.src = 'art/glass.jpg?v=1';
-    vao = gl.createVertexArray(); cat3 = window.NomiCat(gl, still); layout(); cat3.load('art/kitten.jpg?v=3', () => { loaded = 1; draw(); });
+    vao = gl.createVertexArray(); cat3 = window.NomiCat(gl, still); cat3.load('art/kitten.jpg?v=7', () => { loaded = 1; draw(); });
   } catch (err) { if (err) console.error(err); gl = null; root.classList.add('flat'); }
-  /* The entrance waits until the page is really on screen, so nobody misses it while still on the first page */
+  /* Nothing is drawn while the page is off screen */
   new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; wake(); }, { threshold: 0.3 }).observe(root);
   document.addEventListener('visibilitychange', wake);
-  window.NomiDirectory = { get cat() { return cat3; }, draw, get state() { return { active: AGENTS[active].name, pos, spin, rolling: !!roll, hot, lit: hot > 0 ? AGENTS[lit].name : null, cat: cat3 ? cat3.t : 0, seated: !!cat3 && !cat3.entering, scale, spheres: AGENTS.map((a, i) => ({ name: a.name, ...place(i) })) }; } };
+  window.NomiDirectory = { get cat() { return cat3; }, draw, get state() { return { active: AGENTS[active].name, pos, spin, rolling: !!roll, hot, lit: hot > 0 ? AGENTS[lit].name : null, cat: cat3 ? cat3.t : 0, layout: L, scale, spheres: AGENTS.map((a, i) => ({ name: a.name, ...place(i) })) }; } };
 })();

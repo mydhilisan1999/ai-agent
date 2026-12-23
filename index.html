@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=186">
-<link rel="stylesheet" href="directory.css?v=186">
+<link rel="stylesheet" href="style.css?v=211">
+<link rel="stylesheet" href="directory.css?v=211">
 </head>
 <body>
 <a class="skip" href="#agents">Skip to content</a>
@@ -62,25 +62,19 @@
   <!-- 2. AI agent directory: directory.js draws the cat and the glass spheres and runs the carousel and popup; directory.css styles it -->
   <section class="directory" id="agents" aria-labelledby="dir-title">
     <canvas class="dir-gl" aria-hidden="true"></canvas>
-    <nav class="dir-bar" aria-label="AI Agents page">
-      <a class="home" href="#home" data-pixel="NOMI">Nomi, first page</a>
-      <div class="px"><a href="#agents" aria-current="true">AI Agents</a><a href="#rhythm">Daily Rhythm</a><a href="#adopt">Adopt</a></div>
-    </nav>
     <header class="dir-head">
       <p class="dir-label">M / AI Directory</p>
       <h2 id="dir-title" data-pixel="MEET YOUR|AI TEAM.">Meet your AI team.</h2>
       <p>Six specialists. One intelligent ecosystem.</p>
     </header>
     <p class="dir-range">01 — 06 Agents</p>
-    <button class="dir-arrow dir-prev" type="button" aria-label="Previous agent"><svg viewBox="0 0 10 9" aria-hidden="true"><path d="M4 0h2v1H5v1H4v1H3v1h7v1H3v1h1v1h1v1h1v1H4V8H3V7H2V6H1V5H0V4h1V3h1V2h1V1h1z"/></svg></button>
     <button class="dir-orb" type="button" aria-haspopup="dialog"><svg viewBox="0 0 16 13" aria-hidden="true"><use href="#paw"/></svg></button>
-    <button class="dir-arrow dir-next" type="button" aria-label="Next agent"><svg viewBox="0 0 10 9" aria-hidden="true"><path d="M6 0H4v1h1v1h1v1h1v1H0v1h7v1H6v1H5v1H4v1h2V8h1V7h1V6h1V5h1V4H9V3H8V2H7V1H6z"/></svg></button>
     <div class="dir-card">
       <div class="dir-id" role="status"><span class="dir-name"></span><span class="dir-role"></span></div>
       <p class="dir-line"></p>
       <button class="dir-explore" type="button" aria-haspopup="dialog">Explore <svg viewBox="0 0 10 9" aria-hidden="true"><path d="M6 0H4v1h1v1h1v1h1v1H0v1h7v1H6v1H5v1H4v1h2V8h1V7h1V6h1V5h1V4H9V3H8V2H7V1H6z"/></svg></button>
     </div>
-    <div class="dir-foot"><span class="dir-hint">Select the front sphere to learn more</span><div class="dir-dots" aria-hidden="true"></div><div class="dir-tail"><span class="dir-count"></span><span class="dir-track" aria-hidden="true"></span></div></div>
+    <div class="dir-foot"><span class="dir-hint">Select an agent to learn more.</span><div class="dir-steps"><button class="dir-arrow dir-prev" type="button" aria-label="Previous agent"><svg viewBox="0 0 10 9" aria-hidden="true"><path d="M4 0h2v1H5v1H4v1H3v1h7v1H3v1h1v1h1v1h1v1H4V8H3V7H2V6H1V5H0V4h1V3h1V2h1V1h1z"/></svg></button><div class="dir-dots" aria-hidden="true"></div><button class="dir-arrow dir-next" type="button" aria-label="Next agent"><svg viewBox="0 0 10 9" aria-hidden="true"><path d="M6 0H4v1h1v1h1v1h1v1H0v1h7v1H6v1H5v1H4v1h2V8h1V7h1V6h1V5h1V4H9V3H8V2H7V1H6z"/></svg></button></div><div class="dir-tail"><span class="dir-count"></span><span class="dir-track" aria-hidden="true"></span></div></div>
     <dialog class="dir-pop" aria-labelledby="pop-name">
       <div class="pop-in">
         <button class="pop-close" type="button" aria-label="Close"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h1v1h1v1h1v1h1V2h1V1h1V0h1v1H6v1H5v1H4v1h1v1h1v1h1v1H6V6H5V5H4V4H3v1H2v1H1v1H0V6h1V5h1V4h1V3H2V2H1V1H0z"/></svg></button>
@@ -127,11 +121,11 @@
   </section>
 </main>
 
-<script src="scan.js?v=186"></script>
-<script src="nomi3d.js?v=186"></script>
-<script src="kitten.js?v=186"></script>
-<script src="main.js?v=186"></script>
-<script src="ambassador.js?v=186"></script>
-<script src="directory.js?v=186"></script>
+<script src="scan.js?v=211"></script>
+<script src="nomi3d.js?v=211"></script>
+<script src="kitten.js?v=211"></script>
+<script src="main.js?v=211"></script>
+<script src="ambassador.js?v=211"></script>
+<script src="directory.js?v=211"></script>
 </body>
 </html>
