@@ -99,12 +99,12 @@
     let R, cy, xs, rs, up, cat;
     if (W >= 900) { /* as in the reference picture */
       const k = Math.min(W / 1672, u * 1.25);
-      R = 134 * u; cy = H * 0.546; xs = [326 * k, 562 * k]; rs = [0.63, 0.535]; up = [36 * u, 48 * u]; cat = [W / 2 + 22 * u, 2.2 * u];
+      R = 134 * u; cy = H * 0.546; xs = [326 * k, 562 * k]; rs = [0.63, 0.535]; up = [36 * u, 48 * u]; cat = [W / 2 + 10 * u, 1.95 * u];
     } else {
       /* The sphere hangs just under the cat's nose, so the face is never covered */
       const phone = W < 600, top = head - (phone ? 4 : 0), low = H - (phone ? 190 : 232); R = phone ? Math.min(W * 0.235, H * 0.125) : Math.min(W * 0.15, H * 0.135);
       const room = low - 2 * R - top, fit = Math.min(W / (phone ? 640 : 880), room / 288), s = Math.max(fit, W / (phone ? 1100 : 1250)), beside = clamp((s - fit) / s * 1.6, 0, 1); /* beside: a short window, so the cat rises next to the heading */
-      cy = low - R - Math.max(0, room - 288 * s) * 0.65; cat = [W * (0.5 + 0.19 * beside), Math.max(Math.min((cy + R - top) / 268, W / 205), phone ? W / 330 : beside > 0 ? Math.min(W / 330, (cy + R - 64) / 285) : 0)]; xs = phone ? [W * 0.45, W * 0.8] : [W * 0.278, W * 0.462]; rs = phone ? [0.52, 0.42] : [0.6, 0.48]; up = [R * 0.27, R * 0.36];
+      cy = low - R - Math.max(0, room - 288 * s) * 0.65; cat = [W * (0.5 + 0.19 * beside), Math.max(Math.min((cy + R - top) / 296, W / 215), phone ? W / 330 : beside > 0 ? Math.min(W / 330, (cy + R - 64) / 285) : 0)]; xs = phone ? [W * 0.45, W * 0.8] : [W * 0.278, W * 0.462]; rs = phone ? [0.52, 0.42] : [0.6, 0.48]; up = [R * 0.27, R * 0.36];
     }
     const r3 = R * rs[1] * 0.94, floor = cy + R;
     L = { W, H, R, floor, cat, x: [0, xs[0], xs[1], Math.max(W / 2 + r3 * 1.7, xs[1] + r3 * 2)], r: [R, R * rs[0], R * rs[1], r3], f: [0, up[0], up[1], up[1] * 1.08] };
@@ -136,17 +136,20 @@
   float lines=1.; /* the glass turns this down, or the bent scanlines would draw rings inside it */
   vec4 rig(vec2 q){ vec2 uv=(q+vec2(110.,8.))/300.; return uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.?vec4(0.):texture(uCat,uv); }
   float cat(vec2 px){
-    vec2 q=vec2(px.x-uFrame.x,uFrame.y-px.y)/uFrame.z; if(uLoaded<.5||q.x<-190.||q.x>270.||q.y>300.||q.y<-70.) return 0.;
-    float fade=1.; if(q.y<0.){ fade=.2*exp(q.y*.05); q.y=-q.y; } /* a faint reflection in the floor */
-    float P=max(3.,uFrame.z*3.1)/uFrame.z, row=floor(q.y/P), f=fract(q.y/P)-.5, slot=floor(uTime*.6), beat=floor(uTime*2.2+h1(row)*5.);
-    q.y=mix(q.y,(row+.5)*P,.45*lines); /* rows, as in the reference picture */
-    q.x+=step(.985,h1(floor(row/3.)+slot*17.))*step(fract(uTime*.6),.16)*(h1(row+slot)-.5)*16.;
-    vec4 c=rig(q); float r=h1(row*1.37+beat*.31), d=1.+5.*r*r, L=c.r;
-    /* torn edges: outside the outline each row pulls a little of the fur sideways, and a few rows pull a long thin streak */
-    if(c.a<.98){ float tear=max(rig(q-vec2(d,0.)).r,rig(q+vec2(d*.8,0.)).r)*(.35+.5*r), far=h1(row*3.71+floor(uTime*.9+h1(row+9.)*3.));
-      if(far>.86){ float w=(far-.86)*7.; for(int i=1;i<5;i++){ float e=float(i)*11.*w+4.; tear=max(tear,max(rig(q-vec2(e,0.)).r*(.62-.12*float(i)),rig(q+vec2(e*.7,0.)).r*(.4-.09*float(i)))*smoothstep(.42,.1,abs(f))); } }
+    vec2 q=vec2(px.x-uFrame.x,uFrame.y-px.y)/uFrame.z; if(uLoaded<.5||q.x<-190.||q.x>290.||q.y>300.||q.y<-70.) return 0.;
+    float fade=1.; if(q.y<0.){ fade=.17*exp(q.y*.045); q.y=-q.y; } /* a faint reflection in the floor */
+    /* Scanlines as in the storyboard: about 40 over the whole cat, soft, and part of the picture rather than laid over it */
+    float P=max(4.,uFrame.z*6.9)/uFrame.z, row=floor(q.y/P), f=fract(q.y/P)-.5, wave=cos(f*6.28318), step1=floor(uTime*9.), beat=floor(uTime*1.7+h1(row)*5.), r=h1(row*1.37+beat*.31);
+    float slot=floor(uTime*.55), hit=step(fract(uTime*.55),.13)*step(.45,h1(slot*3.3)), top=h1(slot*7.1)*250.; /* now and then a band of rows slips sideways */
+    q.x+=lines*((h1(row*2.3+beat*.7)-.5)*1.1*(.5+.5*wave)+hit*step(abs(q.y-top),14.)*(h1(row+slot)-.35)*13.);
+    vec4 c=rig(q); float L=c.r*(.9+.1*smoothstep(.12,.4,c.r));
+    /* the bright half of each row drags the fur outside the outline; a few rows drag a long thin streak, mostly to the right */
+    if(c.a<.98){ float on=.12+.88*smoothstep(-.7,1.,wave), d=1.5+6.*r*r, tear=max(rig(q-vec2(d,0.)).r,rig(q+vec2(d,0.)).r)*(.5+.35*r); tear=max(tear,max(rig(q-vec2(d*.5,0.)).r,rig(q+vec2(d*.5,0.)).r)*.72)*on;
+      float far=h1(row*3.71+floor(uTime*.7+h1(row+9.)*3.)), thin=smoothstep(.2,.04,abs(f+.12));
+      if(far>.72&&lines>.5){ float w=(far-.72)*3.6, side=0.; for(int i=1;i<6;i++){ float e=float(i)*9.*w+3.; side=max(side,max(rig(q-vec2(e,0.)).r*(.8-.11*float(i)),rig(q+vec2(e*.6,0.)).r*(.55-.1*float(i)))); } tear=max(tear,side*thin); }
       L+=(1.-c.a)*tear; }
-    return L*(.87+.2*lines*cos(f*6.28318))*fade; }
+    vec2 g=fract(floor(px*1.3)*vec2(.1031,.1030)+step1*.137); g+=dot(g,g.yx+33.33); float grain=fract((g.x+g.y)*g.x*7.13)-.5;
+    return L*(.96+.135*lines*wave+.03*lines*(h1(row+step1*1.3)-.5)+.1*lines*grain)*(1.-.03*lines*h1(step1))*fade; }
   vec3 scene(vec2 px){
     vec2 v=px/uRes-.5; float g=.031-.018*dot(v,v)*2., row=floor(px.y/4.);
     g+=.008*step(.5,fract(px.y/4.))*(.4+h1(row)); /* scanlines */
@@ -257,7 +260,7 @@
     glass = gl.createTexture(); const pic = new Image();
     pic.onload = () => { gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, glass); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic); gl.generateMipmap(gl.TEXTURE_2D); for (const k of ['S', 'T']) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_WRAP_' + k], gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.activeTexture(gl.TEXTURE0); glassy = 1; draw(); };
     pic.src = 'art/glass.jpg?v=1';
-    vao = gl.createVertexArray(); cat3 = window.NomiCat(gl, still); layout(); cat3.load('art/cat-parts.jpg?v=2', () => { loaded = 1; draw(); });
+    vao = gl.createVertexArray(); cat3 = window.NomiCat(gl, still); layout(); cat3.load('art/kitten.jpg?v=3', () => { loaded = 1; draw(); });
   } catch (err) { if (err) console.error(err); gl = null; root.classList.add('flat'); }
   /* The entrance waits until the page is really on screen, so nobody misses it while still on the first page */
   new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; wake(); }, { threshold: 0.3 }).observe(root);
