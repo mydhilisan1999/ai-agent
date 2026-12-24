@@ -1,5 +1,7 @@
 /* Second page: the AI agent directory. Everything here is scoped to .directory; directory.js sets --orb, --orb-x, --orb-y and --floor from the same numbers it draws with */
-.directory { --paper: #070707; --ink: #ececec; --dim: #a0a0a0; --line: rgb(255 255 255 / .16); --edge: clamp(20px, 3.2vw, 56px); --u: min(100svh / 941, 100vw / 1672); --foot: clamp(72px, calc(92 * var(--u)), 100px); height: 100svh; min-height: 640px; background: #070707; color: var(--ink); touch-action: pan-y; }
+.directory { --paper: #070707; --ink: #ececec; --dim: #a0a0a0; --line: rgb(255 255 255 / .16); --edge: clamp(20px, 3.2vw, 56px); --u: min(100svh / 941, 100vw / 1672); --foot: clamp(72px, calc(92 * var(--u)), 100px); height: 100svh; min-height: 640px; background: #070707; color: var(--ink); touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.directory.dragging, .directory.dragging * { cursor: grabbing !important; }
+.dir-card, .dir-pop { -webkit-user-select: text; user-select: text; }
 .directory .dir-gl { position: absolute; inset: 0; }
 
 .dir-head { position: absolute; z-index: 1; left: var(--edge); top: calc(72 * var(--u)); pointer-events: none; font-size: clamp(14px, calc(18.5 * var(--u)), 22px); color: #c4c4c4; }
@@ -30,12 +32,12 @@
 .dir-arrow:hover { background: #ececec; border-color: #ececec; color: #080808; }
 .dir-arrow:active { scale: .95; }
 .dir-arrow svg { width: 34%; fill: currentColor; }
-.dir-dots { display: flex; gap: 12px; }
+.dir-dots { display: flex; gap: 10px; }
 .dir-dots i { width: 6px; height: 6px; border-radius: 50%; background: #555; transition: background .3s, scale .3s; }
 .dir-dots .on { background: #fff; scale: 1.35; }
 .dir-tail { display: flex; align-items: center; gap: 16px; }
 .dir-track { width: 132px; height: 1px; background: rgb(255 255 255 / .22); }
-.dir-track::before { content: ""; display: block; width: calc(100% / 6); height: 3px; translate: 0 -1px; background: #e4e4e4; transform: translateX(calc(var(--at, 0) * 100%)); transition: transform .9s cubic-bezier(.5, 0, .2, 1); }
+.dir-track::before { content: ""; display: block; width: calc(100% / var(--count, 10)); height: 3px; translate: 0 -1px; background: #e4e4e4; transform: translateX(calc(var(--at, 0) * 100%)); transition: transform .9s cubic-bezier(.5, 0, .2, 1); }
 
 /* Popup */
 .dir-pop { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid rgb(255 255 255 / .24); border-radius: 26px; background: linear-gradient(150deg, rgb(44 44 46 / .8), rgb(12 12 13 / .86) 55%); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); box-shadow: inset 0 1px rgb(255 255 255 / .16), 0 30px 90px #000; color: var(--ink); font-size: 16px; }
@@ -62,14 +64,18 @@
 .pop-back { flex-grow: 0; border-color: rgb(255 255 255 / .28); background: none; font-weight: 500; }
 .pop-back:hover { border-color: #ececec; }
 
-/* No WebGL 2: the same picture of the cat, a plain ring and paw, and everything still works */
-.directory.flat { background: linear-gradient(rgb(8 8 8 / .5), rgb(8 8 8 / .5)), #080808 url(art/ambassador.jpg) 78% 40% / auto 92% no-repeat; }
+/* No WebGL 2: a plain ring and paw, and everything still works */
+.directory.flat { background: #0b0b0b; }
 .flat .dir-gl { display: none; }
 .dir-orb svg { display: none; }
 .flat .dir-orb { border: 2px solid #ddd; background: rgb(8 8 8 / .6); }
-.flat .dir-orb svg { display: block; width: 47%; margin: auto; fill: var(--tone); opacity: 0; transition: opacity .5s; }
-.flat .dir-orb:hover svg { opacity: 1; }
+.flat .dir-orb svg { display: block; width: 47%; margin: auto; fill: #ccc; opacity: .5; transition: opacity .16s, fill .16s; }
+.flat .dir-orb:hover svg { fill: var(--tone); opacity: 1; }
+.dir-side { display: none; }
+.flat .dir-side { position: absolute; display: grid; place-items: center; left: calc(var(--orb-x) + var(--way) * var(--gap)); top: calc(var(--floor) - var(--orb) * .46); width: calc(var(--orb) * .62); aspect-ratio: 1; translate: -50% -50%; border: 1.5px solid #999; border-radius: 50%; background: rgb(8 8 8 / .6); pointer-events: none; }
+.flat .dir-side svg { display: none; }
 
+@media (max-width: 1299px) { .dir-track { display: none; } .dir-dots { gap: 8px; } }
 /* Tablets and small windows: heading, kitten beside it, panel across the bottom */
 @media (max-width: 899px) {
   .directory { --foot: 72px; min-height: 700px; }
@@ -77,7 +83,7 @@
   .dir-head { top: 34px; font-size: 15px; }
   .dir-head h2 { --px: min(5.1vw, 5svh); margin: 14px 0 16px; }
   .dir-head > p:last-child { max-width: 24ch; }
-  .dir-card { left: var(--edge); right: var(--edge); width: auto; bottom: calc(var(--foot) + 18px); grid-template-columns: 1fr auto; align-items: center; gap: 12px 20px; padding: 18px 22px; font-size: 15px; }
+  .dir-card { left: var(--edge); right: var(--edge); width: auto; min-width: 0; bottom: calc(var(--foot) + 18px); grid-template-columns: 1fr auto; align-items: center; gap: 12px 20px; padding: 18px 22px; font-size: 15px; }
   .dir-id { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding-bottom: 14px; }
   .dir-name { --px: 20px; }
   .dir-explore { margin: 0; }
