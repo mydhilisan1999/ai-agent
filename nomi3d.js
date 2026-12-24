@@ -275,17 +275,17 @@
   const ROOM_VS = `#version 300 es
   void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); gl_Position=vec4(p,.9999,1.); }`;
   const ROOM_FS = HEADER + SHADOW_FN + SCAN + `
-  uniform sampler3D uNoise; uniform float uDpr,uSoft,uTime,uPitch,uTop; uniform vec3 uSpot; uniform vec4 uMark[15]; uniform int uMarks; out vec4 o;
+  uniform sampler3D uNoise; uniform float uDpr,uSoft,uTime,uPitch,uTop,uDrift; uniform vec3 uSpot; uniform vec4 uMark[15]; uniform int uMarks; out vec4 o;
   /* depth of one claw groove at p: 0 outside, 1 at the bottom */
   float groove(vec2 p,vec4 m){ float len=.8, t=(m.y-p.y)/len; if(t<0.||t>m.z) return 0.;
     float x=p.x-m.x+t*.13+(texture(uNoise,vec3(p*vec2(.5,.9),m.w)).r-.5)*.035;
     float w=.06*sin(3.1416*pow(clamp(t/max(m.z,.05),0.,1.),.75)); return smoothstep(w,w*.25,abs(x)); }
   /* First page composition, measured from the cloud: a dense block from the upper right that steps away below, lines along the floor, a loose cluster upper left */
-  float lines(vec2 s){ vec2 k=(s-uSpot.xy)/uSpot.z; float t=uTime;
+  float lines(vec2 s){ s.y-=uDrift; /* the wall is further away than Nomi, so it scrolls more slowly (layers.js) */ vec2 k=(s-uSpot.xy)/uSpot.z; float t=uTime;
     float e=-.12+.56*smoothstep(-.84,-.34,k.y)+.035*sin(k.y*11.+t*.16)+.02*sin(k.y*23.-t*.1);
     float m=smoothstep(e-.2,e+.07,k.x)*(1.-smoothstep(-.42,-.27,k.y)); float fe=-.32+2.6*max(k.y-.03,0.);
     m=max(m,smoothstep(fe-.08,fe+.3,k.x)*smoothstep(-.03,-.005,k.y)*(1.-smoothstep(.075,.12,k.y)));
-    vec2 a=(k-vec2(-.33,-.9))/vec2(.13,.07); m=max(m,.4*exp(-dot(a,a))); m*=smoothstep(uTop,uTop+26.,s.y+.01);
+    vec2 a=(k-vec2(-.33,-.9))/vec2(.13,.07); m=max(m,.4*exp(-dot(a,a))); m*=smoothstep(uTop,uTop+26.,s.y+uDrift+.01);
     for(int i=0;i<uMarks;i++){ vec2 z=(gl_FragCoord.xy/uDpr-uAt)/uS*1.2+vec2(0.,LY)-uMark[i].xy+vec2(0.,.01); m*=1.-.9*exp(-dot(z,z)*2.2); } /* claw marks stay readable */
     float bend=.55*smoothstep(e+.5,e-.1,k.x)+.45, y=s.y+uPitch*bend*(1.1*sin(s.x*.0062+k.y*5.+t*.22)+.55*sin(s.x*.017-t*.15+k.y*9.));
     return scanLine(s.x,y,1.,uPitch,m,t,uDpr); }
@@ -677,7 +677,7 @@
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.DEPTH_BUFFER_BIT);
 
       gl.depthMask(false); gl.useProgram(P.room.p); const all = act && act.cuts ? [...marks, ...act.cuts.filter(Boolean)] : marks, mk = new Float32Array(60); all.forEach((c, i) => mk.set(c, i * 4));
-      set(P.room, { ...view, uSoft: mix(0.62, 0.3, f.air), uTime: still ? 4 : clock, uSpot: V.spot, uTop: V.top, uPitch: V.pitch, uMark: mk, uMarks: all.length }); gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthMask(true);
+      set(P.room, { ...view, uSoft: mix(0.62, 0.3, f.air), uTime: still ? 4 : clock, uSpot: V.spot, uTop: V.top, uDrift: depth(), uPitch: V.pitch, uMark: mk, uMarks: all.length }); gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthMask(true);
 
       gl.useProgram(P.hard.p); set(P.hard, { ...view, uB, uOpen: f.open, uGaze: f.gaze }); gl.bindVertexArray(extra.a); gl.drawElements(gl.TRIANGLES, extra.n, gl.UNSIGNED_INT, 0);
       gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.useProgram(P.fur.p); set(P.fur, { ...view, uB, uToe: toes(uB), uInk: 0.9, uShells: shells, uWind: wind, uPlush: 1 }); gl.bindVertexArray(body.a); gl.drawElementsInstanced(gl.TRIANGLES, body.n, gl.UNSIGNED_INT, 0, shells);
@@ -687,6 +687,7 @@
       if (bits.length) { bits.forEach((b, i) => bitArr.set([...b.p, b.life / b.max], i * 4)); gl.useProgram(P.bit.p); set(P.bit, view); gl.bindVertexArray(bitVao); gl.bindBuffer(gl.ARRAY_BUFFER, bitBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, bitArr); gl.drawArrays(gl.POINTS, 0, bits.length); }
     }
 
+    const depth = () => (window.NomiLayers ? window.NomiLayers.home.wall : 0); let drawn = 0;
     let last = 0, was = null, wind = [0, 0, 0], slow = 0, seen = 0, visible = true, clock = 0;
     function step(dt) {
       clock += dt; const f = animate(still ? 1 : clock, dt); rig(f, still ? 1 : clock, dt);
@@ -701,8 +702,8 @@
     let relax; function poke() { if (!V) return; ptr.at = clock; const hold = greet, g2 = jolt, j2 = joy; for (let i = 0; i < 6; i++) { greet = hold; jolt = g2; joy = j2; frame(0.016); } placeStars(0); clearTimeout(relax); relax = setTimeout(() => { greet = jolt = joy = 0; ptr.on = false; for (let i = 0; i < 6; i++) frame(0.016); placeStars(0); }, 7000); }
     function loop(now) {
       requestAnimationFrame(loop);
-      const gap = now - last, busy = act || bits.length || Math.abs(sinkV) > 0.02; if (!visible || document.hidden || (!busy && gap < 30)) return; /* full speed only while moving */
-      last = now; frame(Math.min(gap, 50) / 1000);
+      const gap = now - last, busy = act || bits.length || Math.abs(sinkV) > 0.02 || (depth() !== drawn && hero.clientWidth > 820); if (!visible || document.hidden || (!busy && gap < 30)) return; /* full speed only while moving */
+      last = now; drawn = depth(); frame(Math.min(gap, 50) / 1000);
       /* Step quality down on slow graphics, judged while the cat is moving */
       if (act && gap < 400) { slow += gap; if (++seen === 40) { if (slow / 40 > 21 && q > 0.65) { q -= 0.2; shells = Math.max(5, shells - 1); layout(); frame(0); } slow = seen = 0; } }
     }

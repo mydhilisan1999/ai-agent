@@ -1,6 +1,6 @@
 /* The kitten and the clouds, ready to place in any scene. One model, one look: the sculpture and shading come from nomi3d.js,
    this file adds the skeleton driver, the small accessories and the drawing. Used by
-   Kitten.scene for Daily Rhythm and Adopt. The first page draws the very same model through nomi3d.js itself. */
+   Kitten.scene for the last page (the call). The first page draws the very same model through nomi3d.js itself. */
 (function () {
   'use strict';
   if (!window.Nomi3D) return;
@@ -165,32 +165,32 @@
     } };
   }
 
-  /* ---------- Daily Rhythm and Adopt: one kitten on one large cloud, with scanlines only on the wall behind ---------- */
+  /* ---------- The call: one kitten on one cloud, with scanlines and particles on the wall behind ---------- */
   const PAGE_FS = `#version 300 es
   precision highp float;
   ${window.NomiScan.glsl}
-  uniform vec2 uRes,uAt; uniform vec4 uShade; uniform float uDpr,uP,uTime,uPaper,uInk,uScene,uSize,uTop,uBase,uNight; out vec4 o;
-  /* Background compositions. s: page position, k: the same measured from the cat, in cat units (y up) */
-  float backdrop(vec2 s){
-    vec2 k=(s-uAt)/uSize; k.y=-k.y; float t=uTime, y, x, m, g=1.;
-    if(uScene<1.5){ /* Daily Rhythm: long tilted swells rolling in from the right like the hours; fuller at night */
-      float swell=.34*sin(k.x*1.15-t*.09)+.16*sin(k.x*2.7+t*.13); x=s.x; y=s.y+s.x*.13+uSize*.42*swell; float slope=.13+.42*(.391*cos(k.x*1.15-t*.09)+.432*cos(k.x*2.7+t*.13)); g=sqrt(1.+slope*slope);
-      float bands=.5+.5*sin(k.y*2.1+k.x*.75+swell*2.2+t*.05); m=smoothstep(-1.5+uNight*-.3,2.3-uNight*.5,k.x+.35*sin(k.y*2.3))*mix(.28,1.12,smoothstep(.25,.75,bands+uNight*.22));
-    } else { /* Adopt: low hills falling away from Nomi on both sides, thick near the ground and breaking up as they rise */
-      float far=k.x*k.x, fall=exp(-far*.42), up=clamp((uBase-s.y)/(uBase-uTop),0.,1.); x=s.x; y=s.y+uSize*(.62*fall+.05*sin(k.x*4.3+t*.14+k.y*1.3)+.03*sin(k.x*9.-t*.1));
-      float slope=-.52*k.x*fall+.215*cos(k.x*4.3+t*.14+k.y*1.3)+.27*cos(k.x*9.-t*.1); g=sqrt(1.+slope*slope);
-      m=smoothstep(.78,2.2,abs(k.x)+.13*sin(k.y*5.+k.x)+.1*sin(k.y*13.+t*.1))*mix(1.2,.34,smoothstep(.2,.95,up+.12*sin(k.x*3.)));
-      float W=uRes.x*.5/uSize, tight=1.-smoothstep(1.5,2.3,W), e=abs(k.x)/W; /* narrow screens: the hills pass over Nomi's head instead of beside it */
-      m=max(m,tight*(.2+.95*smoothstep(.12,.95,e+.12*sin(k.y*6.+t*.12)+.07*sin(k.y*15.)))*mix(1.,.3,smoothstep(.45,1.,up)));
-    }
-    m*=smoothstep(uTop,uTop+40.,s.y)*(1.-smoothstep(uBase-34.,uBase,s.y)); return scanLine(x,y,g,uP,m,t,uDpr); }
+  uniform vec2 uRes,uAt; uniform vec4 uShade; uniform float uDpr,uP,uTime,uPaper,uInk,uSize,uTop,uDrift; out vec4 o;
+  /* The background. s: page position */
+  float backdrop(vec2 s){ float own=s.y; s.y-=uDrift; /* own: the place on the page; the wall itself scrolls more slowly (layers.js) */
+    float t=uTime, y, x, m, g=1.;
+    /* The call: black lines on light, flowing in from both sides and gathering towards the phone number (uAt); broken up and faint around the words */
+      vec2 q=s-uAt; float W=uRes.x*.5, e=abs(q.x)/W, a=q.x/(W*.66), pull=exp(-a*a), sc=1.+1.15*pull, u=q.x/uSize, v=q.y/uSize;
+      x=s.x; y=uAt.y+q.y*sc+uSize*(.1*sin(u*2.1+t*.14)+.05*sin(u*4.3+t*.14+v*1.3)+.03*sin(u*9.-t*.1)); float dx=q.y*-2.3*a*pull/(W*.66)+.21*cos(u*2.1+t*.14)+.215*cos(u*4.3+t*.14+v*1.3)+.27*cos(u*9.-t*.1); g=sqrt(sc*sc+dx*dx);
+      float at=own/uRes.y; m=smoothstep(.34,1.12,e+.1*sin(v*5.+u)+.08*sin(v*13.+t*.1))*smoothstep(.1,.42,at+.05*sin(u*2.))*(1.-smoothstep(.72,.96,at+.04*sin(u*3.+1.)));
+      return scanLine(x,y,g,uP,m,t,uDpr)*mix(.3,.85,smoothstep(.4,.95,e))*mix(.36,1.,smoothstep(190.,460.,W))*(1.-.72*exp(-pow((own-uTop)/(uSize*.3),2.))*(1.-smoothstep(.8,1.05,e))); } /* uTop: the middle of the headline */
+  /* The particles of page 3 go on here in black: two layers, one near and one far, sinking very slowly; fewer around the words and towards the bottom */
+  float dust(vec2 s,float cell,float seed,float few){ vec2 c=floor(s/cell); float h=scanHash(c+seed); if(h>few) return 0.; vec2 at=(.15+.7*vec2(scanHash(c+seed+17.),scanHash(c+seed+31.)))*cell; float k=scanHash(c+seed+47.), r=.45+1.1*k*k*k;
+    return (1.-smoothstep(r-.4,r+.6,length(s-c*cell-at)))*(.22+.78*scanHash(c+seed+59.))*(.75+.25*sin(uTime*(.5+k)+k*40.)); }
   void main(){ vec2 s=vec2(gl_FragCoord.x/uDpr,uRes.y-gl_FragCoord.y/uDpr), k=(s-uShade.xy)/uShade.zw; float c=uPaper, sh=exp(-dot(k,k)*1.6);
-    c*=1.-.24*sh; vec2 w=(s-uAt)/uSize; c+=(.022-.01*uNight)*exp(-dot(w,w)*.25)*(1.-sh);
-    c=mix(c,uInk,.88*backdrop(s)*(1.-smoothstep(.12,.5,sh))); c+=(fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5)/255.; o=vec4(vec3(c),1.); }`;
+    c*=1.-.24*sh; vec2 w=(s-uAt)/uSize; c+=.022*exp(-dot(w,w)*.25)*(1.-sh)*smoothstep(0.,.3,s.y/uRes.y)*(1.-smoothstep(.62,.98,s.y/uRes.y));
+    c=mix(c,uInk,.88*backdrop(s)*(1.-smoothstep(.12,.5,sh)));
+    { vec2 q=(s-uAt)/vec2(uSize*1.9,uSize*.95);
+      c=mix(c,uInk,min(1.,(dust(s+vec2(sin(uTime*.05)*14.,-uTime*2.2),54.,3.,.24)+dust(s+vec2(sin(uTime*.04+2.)*8.,-uTime*1.1),31.,91.,.15)*.7)*(1.-.6*exp(-dot(q,q)))*(1.-smoothstep(.62,1.,s.y/uRes.y)))); }
+    c+=(fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5)/255.; o=vec4(vec3(c),1.); }`;
   const PAGE_VS = `#version 300 es
   void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); gl_Position=vec4(p,.9999,1.); }`;
   function scene(canvas) {
-    const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) return null;
+    const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) return null; gl.clearColor(0.933, 0.933, 0.933, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0, 0, 0, 0); /* paper, not black, until the first drawing */
     let S = null, page, empty, A; load().then((m) => { S = stage(gl, [m[3], m[1], m[2]], ['nomi1'], 1024); page = S.finish({ page: S.make(PAGE_VS, PAGE_FS) }).page; empty = gl.createVertexArray(); A = { n: 'nomi1', cat: Cat(), yaw: 0 }; api.ready = true; api.onready && api.onready(); });
     const C = Math.cos(PITCH), Z = Math.sin(PITCH); let seen = 0;
     /* o.x, o.y: where the middle of the cloud's base stands on the page. o.unit: pixels per world unit. o.f: the kitten's pose */
@@ -201,7 +201,7 @@
       for (let i = 0; i < 4; i++) { m[i * 4] = (2 * ax / w - 1) * wr[i] + 2 * s / w * xr[i]; m[i * 4 + 1] = (2 * ay / h - 1) * wr[i] + 2 * s / h * yr[i]; m[i * 4 + 2] = 1.6667 * wr[i] - (i === 3 ? 1.0667 : 0); m[i * 4 + 3] = wr[i]; }
       A.f = o.f; A.cat.pose(o.f, still ? 1 : o.time, dt, [0, o.lift || 0, 0], 0); const v = { uVP: m, uEye: eye, uFlip: 1, uFade: 1, uTime: o.time, uNoise: 1, uShadow: 0, uC: [o.f.hip[0] * 0.5, 1.4, 0] };
       gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); S.cast(A, v); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.disable(gl.DEPTH_TEST); S.use(page, { uRes: [w, h], uAt: o.lines, uShade: [o.x + 0.35 * s, o.y + 0.3 * s, 2.5 * s, 0.34 * s], uDpr: dpr, uP: o.pitch, uTime: o.time, uPaper: o.paper, uInk: o.ink, uScene: o.scene, uSize: o.size, uTop: o.top, uBase: o.base, uNight: o.night || 0 }); gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);
+      gl.disable(gl.DEPTH_TEST); S.use(page, { uRes: [w, h], uAt: o.lines, uShade: [o.x + 0.35 * s, o.y + 0.3 * s, 2.5 * s, 0.34 * s], uDpr: dpr, uP: o.pitch, uTime: o.time, uPaper: o.paper, uInk: o.ink, uSize: o.size, uTop: o.top, uDrift: o.drift || 0 }); gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);
       S.cloud({ ...v, n: A.n, kind: 'bank', uAt: [0, o.lift || 0, 0], uCast: 1 }, 1.35 / s); S.kitten(A, v, s < 80 ? 5 : 6, 1.3 / s);
     } };
     return api;

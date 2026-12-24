@@ -20,12 +20,11 @@ button { cursor: pointer; }
 
 section { position: relative; overflow: hidden; }
 canvas { display: block; width: 100%; height: 100%; }
-.rhythm > canvas, .adopt > canvas { position: absolute; inset: 0; }
 .still-cat { position: absolute; left: 50%; bottom: 70px; width: min(80vw, 460px); transform: translateX(-50%); }
 
 /* Pixel lettering: main.js swaps the text for SVG built on a 10-row grid */
 [data-pixel] { font-weight: 500; font-size: 48px; line-height: 1.1; text-transform: uppercase; }
-[data-pixel] svg, .clock svg { display: block; height: var(--px); width: auto; fill: currentColor; }
+[data-pixel] svg { display: block; height: var(--px); width: auto; fill: currentColor; }
 [data-pixel] svg + svg:not(.paw) { margin-top: calc(var(--px) * .19); }
 h1 { --px: clamp(44px, min(5.65vw, 10vh), 116px); }
 /* The headline letters are a little wider than they are tall in the design */
@@ -111,35 +110,10 @@ h1 { position: relative; }
 .bubble .tail { position: absolute; left: 50%; top: calc(100% - 4px); width: 36px; height: 36px; }
 @keyframes blink { 50% { opacity: 0; } }
 
-/* 3. Daily rhythm (colours follow the hour) */
-.rhythm { height: 100svh; min-height: 680px; color: var(--ink); background: var(--paper); }
-.rhythm.night { color: #f2f2f2; background: #111; }
-.rhythm-copy { position: relative; z-index: 1; height: 100%; width: min(44%, 720px); padding: clamp(72px, 12vh, 140px) 0 190px var(--pad); display: flex; flex-direction: column; justify-content: space-between; gap: 32px; pointer-events: none; }
-.clock { --px: clamp(40px, 4.6vw, 84px); }
-.now p { margin-top: 20px; min-height: 4.5em; max-width: 30em; }
-.dial { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); bottom: 32px; }
-.dial label { display: block; margin-bottom: 4px; }
-.dial input { display: block; width: 100%; height: 36px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: grab; }
-.dial input:active { cursor: grabbing; }
-.dial input::-webkit-slider-runnable-track { height: 3px; background: currentColor; }
-.dial input::-moz-range-track { height: 3px; background: currentColor; }
-.dial input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 30px; margin-top: -14px; background: currentColor; border: 0; border-radius: 0; }
-.dial input::-moz-range-thumb { width: 18px; height: 30px; background: currentColor; border: 0; border-radius: 0; }
-.stops { position: relative; height: 32px; margin: 0 9px; }
-.stops button { position: absolute; transform: translateX(-50%); background: none; border: 0; padding: 4px 6px; white-space: nowrap; }
-.stops button:hover, .stops [aria-current="true"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
-
-/* 4. Adopt */
-.adopt { height: 100svh; min-height: 720px; }
-.adopt-copy { position: relative; z-index: 1; padding: clamp(64px, 10vh, 120px) var(--pad) 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.adopt h2 { --px: clamp(34px, min(6vw, 11vh), 120px); }
-.adopt .lede { margin-top: 28px; max-width: none; }
 form { display: grid; grid-template-columns: minmax(0, 1fr) auto; margin-top: 24px; width: min(100%, 480px); }
 form input { min-width: 0; background: #fff; border: 2px solid var(--ink); border-right: 0; border-radius: 0; padding: 12px 14px; }
 form input::placeholder { color: #6a6a6a; opacity: 1; }
 form .btn { border-radius: 0; }
-#status { grid-column: 1 / -1; min-height: 3em; margin-top: 10px; }
-#status:not(:empty) { justify-self: center; min-height: 0; padding: 4px 10px; background: var(--paper); }
 footer { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); bottom: 20px; display: flex; justify-content: space-between; }
 footer > * { background: var(--paper); padding: 4px 8px; }
 
@@ -148,7 +122,7 @@ footer > * { background: var(--paper); padding: 4px 8px; }
   .top nav { padding: 8px 14px; font-size: 15px; gap: 2px; }
   .top a { padding: 5px 10px; }
   h1 { --px: min(12vw, 84px); }
-  h2, .clock { --px: min(12vw, 64px); }
+  h2 { --px: min(12vw, 64px); }
   .hero { height: auto; min-height: 100svh; }
   .hero-copy { width: auto; height: auto; padding: 96px var(--pad) 0; font-size: 16px; margin-bottom: calc(98vw + 24px); }
   .hero { --u: calc(100vw / 880); }
@@ -162,13 +136,6 @@ footer > * { background: var(--paper); padding: 4px 8px; }
   .tally { right: 50%; bottom: 14px; font-size: 14px; }
 
 
-  .rhythm { height: auto; min-height: 860px; }
-  .rhythm-copy { width: auto; height: auto; padding: 64px var(--pad) 0; justify-content: flex-start; }
-  .now { display: grid; gap: 0; }
-  .stops button:nth-child(even) { display: none; }
-
-  .adopt { min-height: 700px; height: 100svh; }
-  .adopt h2 { --px: min(10.4vw, 72px); }
   footer { left: 0; right: 0; bottom: 0; padding: 10px calc(var(--pad) - 8px); background: var(--paper); border-top: 2px solid var(--ink); }
 }
 @media (min-width: 600px) and (max-width: 820px) { /* portrait tablets: a smaller cat, so all of it fits on the first screen */

@@ -10,9 +10,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=296">
-<link rel="stylesheet" href="directory.css?v=296">
-<link rel="stylesheet" href="astronaut.css?v=296">
+<link rel="stylesheet" href="style.css?v=370">
+<link rel="stylesheet" href="directory.css?v=370">
+<link rel="stylesheet" href="world.css?v=370">
+<link rel="stylesheet" href="call.css?v=370">
+<link rel="stylesheet" href="astronaut.css?v=370">
+<link rel="stylesheet" href="layers.css?v=370">
 </head>
 <body>
 <a class="skip" href="#agents">Skip to content</a>
@@ -20,13 +23,14 @@
 <header class="top">
   <nav class="px" aria-label="Main">
     <a href="#agents">AI Agents</a>
-    <a href="#rhythm">Daily Rhythm</a>
-    <a href="#adopt">Adopt</a>
+    <a href="#world">Worldwide</a>
+    <a href="#call">Get a call</a>
   </nav>
 </header>
 
 <main>
   <!-- 1. Hero -->
+  <div class="hero-hold">
   <section class="hero" id="home">
     <canvas id="nomi" aria-hidden="true"></canvas>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -49,7 +53,7 @@
       <h1 data-pixel="NOMI|AI AGENT">Nomi AI Agent</h1>
       <p class="lede">Nomi curls up on your inbox, then gets up to sort plans, answer mail and guard your focus.</p>
       <div class="actions">
-        <a class="btn px" href="#adopt">Try It Free <svg viewBox="0 0 5 8" aria-hidden="true"><use href="#next"/></svg></a>
+        <a class="btn px" href="#call">Try It Free <svg viewBox="0 0 5 8" aria-hidden="true"><use href="#next"/></svg></a>
         <button class="link" id="think" type="button">Watch Nomi Think <svg viewBox="0 0 7 8" aria-hidden="true"><path d="M0 0h2v1h2v1h2v1h1v2H6v1H4v1H2v1H0z"/></svg></button>
       </div>
       <ul class="facts"><li><svg viewBox="0 0 12 11" aria-hidden="true"><use href="#cat"/></svg>1 cat</li><li><svg viewBox="0 0 16 13" aria-hidden="true"><use href="#paw"/></svg>4 paws</li><li><svg viewBox="0 0 12 10" aria-hidden="true"><use href="#folder"/></svg>0 lost tabs</li></ul>
@@ -60,11 +64,13 @@
     </div>
   </section>
 
+  </div>
+
   <!-- 2. AI agent directory: directory.js draws the glass spheres and runs the carousel and popup; directory.css styles it -->
-  <!-- Pages 2, 3 and 4 share one astronaut cat, which floats through them with the scroll (astronaut.js) -->
+  <!-- The astronaut cat lives on page 2 only (astronaut.js): it comes in from above and leaves behind page 3 -->
   <div class="fall">
-  <div class="fall-track" aria-hidden="true"><div class="fall-window"></div></div>
   <div class="fall-hold">
+  <div class="fall-track" aria-hidden="true"><div class="fall-window"></div></div>
   <section class="directory" id="agents" aria-labelledby="dir-title">
     <canvas class="dir-gl" aria-hidden="true"></canvas>
     <header class="dir-head">
@@ -76,66 +82,86 @@
     <button class="dir-orb" type="button" aria-haspopup="dialog"><svg viewBox="0 0 16 13" aria-hidden="true"><use href="#paw"/></svg></button>
     <span class="dir-side" style="--way:-1;--own:var(--tone-prev)" aria-hidden="true"><svg viewBox="0 0 16 13"><use href="#paw"/></svg></span><span class="dir-side" style="--way:1;--own:var(--tone-next)" aria-hidden="true"><svg viewBox="0 0 16 13"><use href="#paw"/></svg></span>
     <div class="dir-card">
-      <div class="dir-id" role="status"><span class="dir-name"></span><span class="dir-role"></span></div>
-      <p class="dir-line"></p>
-      <button class="dir-explore" type="button" aria-haspopup="dialog">Explore <svg viewBox="0 0 10 9" aria-hidden="true"><path d="M6 0H4v1h1v1h1v1h1v1H0v1h7v1H6v1H5v1H4v1h2V8h1V7h1V6h1V5h1V4H9V3H8V2H7V1H6z"/></svg></button>
+      <div class="dir-id" role="status"><span class="dir-name"></span><span class="dir-role sr"></span></div>
+      <div class="voice" role="group" aria-label="Voice sample">
+        <button class="voice-play" type="button"><svg viewBox="0 0 12 14" aria-hidden="true"><path class="go" d="M1 0v14L12 7z"/><path class="halt" d="M1 1h3.6v12H1zM7.4 1H11v12H7.4z"/></svg></button>
+        <div class="voice-wave"><div class="voice-bars" aria-hidden="true"></div><input class="voice-seek" type="range" min="0" max="1000" value="0" aria-label="Position in the voice sample"></div>
+        <span class="voice-time"></span><span class="voice-note" role="status"></span>
+      </div>
     </div>
-    <div class="dir-foot"><span class="dir-hint">Select an agent to learn more.</span><div class="dir-steps"><button class="dir-arrow dir-prev" type="button" aria-label="Previous agent"><svg viewBox="0 0 10 9" aria-hidden="true"><path d="M4 0h2v1H5v1H4v1H3v1h7v1H3v1h1v1h1v1h1v1H4V8H3V7H2V6H1V5H0V4h1V3h1V2h1V1h1z"/></svg></button><div class="dir-dots" aria-hidden="true"></div><button class="dir-arrow dir-next" type="button" aria-label="Next agent"><svg viewBox="0 0 10 9" aria-hidden="true"><path d="M6 0H4v1h1v1h1v1h1v1H0v1h7v1H6v1H5v1H4v1h2V8h1V7h1V6h1V5h1V4H9V3H8V2H7V1H6z"/></svg></button></div><div class="dir-tail"><span class="dir-count"></span><span class="dir-track" aria-hidden="true"></span></div></div>
+    <div class="dir-foot"><span class="dir-hint">Select an agent to learn more.</span><button class="dir-explore" type="button" aria-haspopup="dialog">Explore <svg viewBox="0 0 10 9" aria-hidden="true"><path d="M6 0H4v1h1v1h1v1h1v1H0v1h7v1H6v1H5v1H4v1h2V8h1V7h1V6h1V5h1V4H9V3H8V2H7V1H6z"/></svg></button><div class="dir-steps"><button class="dir-arrow dir-prev" type="button" aria-label="Previous agent"><svg viewBox="0 0 10 9" aria-hidden="true"><path d="M4 0h2v1H5v1H4v1H3v1h7v1H3v1h1v1h1v1h1v1H4V8H3V7H2V6H1V5H0V4h1V3h1V2h1V1h1z"/></svg></button><div class="dir-dots" aria-hidden="true"></div><button class="dir-arrow dir-next" type="button" aria-label="Next agent"><svg viewBox="0 0 10 9" aria-hidden="true"><path d="M6 0H4v1h1v1h1v1h1v1H0v1h7v1H6v1H5v1H4v1h2V8h1V7h1V6h1V5h1V4H9V3H8V2H7V1H6z"/></svg></button></div><div class="dir-tail"><span class="dir-count"></span><span class="dir-track" aria-hidden="true"></span></div></div>
     <dialog class="dir-pop" aria-labelledby="pop-name">
       <div class="pop-in">
         <button class="pop-close" type="button" aria-label="Close"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h1v1h1v1h1v1h1V2h1V1h1V0h1v1H6v1H5v1H4v1h1v1h1v1h1v1H6V6H5V5H4V4H3v1H2v1H1v1H0V6h1V5h1V4h1V3H2V2H1V1H0z"/></svg></button>
         <p class="pop-num"></p><h3 id="pop-name"></h3><p class="pop-role"></p>
         <p class="pop-intro"></p><p class="pop-what"></p>
         <h4>What it can do</h4><ul class="pop-can"></ul>
-        <div class="pop-do"><a class="pop-go" href="#adopt"></a><button class="pop-back" type="button">Back to agents</button></div>
+        <div class="pop-do"><a class="pop-go" href="#call"></a><button class="pop-back" type="button">Back to agents</button></div>
       </div>
     </dialog>
   </section>
 
-  <!-- 3. Daily rhythm -->
+  <!-- 3. Calls from anywhere: particles form a globe. world.js draws it, fills the tickers and runs the entrance; world.css styles it -->
   </div>
-  <section class="rhythm" id="rhythm">
-    <canvas data-view="rhythm" aria-hidden="true"></canvas>
-    <div class="rhythm-copy">
-      <h2 data-pixel="DAILY|RHYTHM">Daily Rhythm</h2>
-      <div class="now">
-        <div id="clock" class="clock" aria-hidden="true"></div>
-        <p id="moment"></p>
+  <section class="world" id="world" aria-labelledby="world-title">
+    <div class="world-stage" aria-hidden="true"><canvas></canvas></div>
+    <div class="world-copy">
+      <div class="world-words">
+        <p class="world-label">Platform capabilities</p>
+        <h2 id="world-title" aria-label="Wherever they call from, an answer in their language."><span class="line"><span data-pixel="WHEREVER THEY">Wherever they</span></span> <span class="line"><span data-pixel="CALL FROM,">call from,</span></span> <span class="line"><span data-pixel="AN ANSWER IN">an answer in</span></span> <span class="line"><span data-pixel="THEIR LANGUAGE.">their language.</span></span></h2>
+        <p class="about">Customers call from other countries, message on WhatsApp or Instagram, or open your web chat at midnight. Nomi answers each of them, keeps every conversation in one place and brings in your team when it matters.</p>
       </div>
-    </div>
-    <div class="dial">
-      <label for="hour">Drag through Nomi's day</label>
-      <input id="hour" type="range" min="0" max="1425" step="15" value="540">
-      <div class="stops" id="stops"></div>
+      <div class="world-slot" aria-hidden="true"></div>
+      <div class="strips" role="group" aria-label="Countries and their calling codes"><div class="strip"><div class="belt"></div></div><div class="strip"><div class="belt"></div></div></div>
+      <div class="features">
+        <article class="feature"><span class="feature-no" data-pixel="01">01</span><div><h3 data-pixel="INTERNATIONAL|CALLS">International calls</h3><p>Answer and return calls across the countries you serve. We'll confirm number availability for your markets during setup.</p></div></article>
+        <article class="feature"><span class="feature-no" data-pixel="02">02</span><div><h3 data-pixel="THIRTY|LANGUAGES">Thirty languages</h3><p>From Hindi and Malayalam to Arabic and Japanese. If a customer switches language mid-call, the agent follows.</p></div></article>
+      </div>
     </div>
   </section>
 
-  <!-- 4. Adopt -->
-  <section class="adopt" id="adopt">
-    <canvas data-view="adopt" aria-hidden="true"></canvas>
-    <div class="adopt-copy">
-      <h2 data-pixel="ADOPT NOMI">Adopt Nomi</h2>
-      <p class="lede">Leave your email and Nomi will come and find you.</p>
-      <!-- Set data-endpoint to a URL that accepts a POST with an "email" field. -->
-      <form id="form" data-endpoint="" novalidate>
-        <label class="sr" for="email">Email address</label>
-        <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required aria-describedby="status">
-        <button class="btn" type="submit">Try It Free</button>
-        <p id="status" role="status"></p>
+  <!-- 4. The call: the last page -->
+  <!-- To open it for visitors, fill in:
+       data-endpoint  a URL that accepts a POST with "phone" (international, like +919876543210) and "country" (like IN) and starts the call
+       data-demo      the address of the booking page
+       data-whatsapp  the WhatsApp number, digits only, with country code
+       While one is empty, its button says openly that it is not available yet (call.js). -->
+  <section class="call" id="call" aria-labelledby="call-title" data-endpoint="" data-demo="" data-whatsapp="">
+    <canvas data-view="call" aria-hidden="true"></canvas>
+    <div class="call-copy">
+      <div class="call-cat" aria-hidden="true"></div>
+      <h2 id="call-title" aria-label="Your next customer is calling. Let Nomi answer."><span class="call-line"><span data-pixel="YOUR NEXT|CUSTOMER|IS CALLING.">Your next customer is calling.</span></span> <span class="call-line"><span data-pixel="LET NOMI|ANSWER.">Let Nomi answer.</span></span></h2>
+      <p class="call-text">Let Nomi handle your incoming calls, communicate in multiple languages and help your business stay connected with every customer.</p>
+      <form class="call-form" id="call-form" novalidate>
+        <div class="call-place"><span class="call-flag" aria-hidden="true"></span><b aria-hidden="true">+91</b><svg viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1h1v1h1V1h1V0h2v1H6v1H5v1H4v1H3V3H2V2H1V1H0z"/></svg>
+          <select id="call-country" name="country" autocomplete="country" aria-label="Country and calling code"></select></div>
+        <label class="sr" for="call-phone">Phone number</label>
+        <input id="call-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="26" placeholder="Phone number" required aria-describedby="call-status">
+        <button class="call-go" type="submit"><span>Get a call from Nomi</span> <svg viewBox="0 0 10 9" aria-hidden="true"><path d="M6 0H4v1h1v1h1v1h1v1H0v1h7v1H6v1H5v1H4v1h2V8h1V7h1V6h1V5h1V4H9V3H8V2H7V1H6z"/></svg></button>
       </form>
+      <p class="call-status" id="call-status" role="status"></p>
+      <div class="call-more">
+        <button class="call-demo" type="button" data-link="demo">Book a demo</button>
+        <button class="call-chat" type="button" data-link="whatsapp">Chat on WhatsApp <svg viewBox="0 0 10 9" aria-hidden="true"><path d="M6 0H4v1h1v1h1v1h1v1H0v1h7v1H6v1H5v1H4v1h2V8h1V7h1V6h1V5h1V4H9V3H8V2H7V1H6z"/></svg></button>
+      </div>
     </div>
-    <footer><span>Nomi AI Agent</span><a href="#home">Back to top</a></footer>
+    <footer><span>Nomi AI Agent</span><a href="#top">Back to top</a></footer>
   </section>
+
   </div>
 </main>
 
-<script src="scan.js?v=296"></script>
-<script src="nomi3d.js?v=296"></script>
-<script src="kitten.js?v=296"></script>
-<script src="main.js?v=296"></script>
-<script src="directory.js?v=296"></script>
+<script src="scan.js?v=370"></script>
+<script src="nomi3d.js?v=370"></script>
+<script src="kitten.js?v=370"></script>
+<script src="main.js?v=370"></script>
+<script src="voice.js?v=370"></script>
+<script src="directory.js?v=370"></script>
 <script src="lib/gsap.min.js"></script>
 <script src="lib/ScrollTrigger.min.js"></script>
-<script src="astronaut.js?v=296"></script>
+<script src="world.js?v=370"></script>
+<script src="call.js?v=370"></script>
+<script src="layers.js?v=370"></script>
+<script src="astronaut.js?v=370"></script>
 </body>
 </html>

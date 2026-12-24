@@ -9,27 +9,27 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
   const ease = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * v * (v * (v * 6 - 15) + 10); };
 
-  /* ---------- The agents. Everything on the page follows this list: add one here and the counter, the dots and the carousel all know it. Icons are 7 x 7 bitmaps, one hex pair per row ---------- */
+  /* ---------- The agents. voice: the agent's recording, for example voice: 'voices/nomi.mp3' (mp3, m4a or wav). secs and shape: its length and its 64 bars, written down so that a voice is only downloaded when it is played; leave both out for a new recording and they are read from the file. Everything on the page follows this list: add one here and the counter, the dots and the carousel all know it. Icons are 7 x 7 bitmaps, one hex pair per row ---------- */
   const AGENTS = [
-    { name: 'Nomi', role: 'Personal Assistant', colour: '#b79bff', line: 'Your everyday companion.', intro: 'Nomi looks after the small things that fill up a day.', what: 'It reads your calendar and inbox together, works out what needs you today, and handles the rest in the background.',
+    { name: 'Nomi', role: 'Personal Assistant', colour: '#b79bff', voice: 'voices/nomi.wav', secs: 20.0, shape: 'd5873ec4acb2c9cce76d5d831a99a395b9a68d7a98805e731a9892b1cdaab2576f1845b5e8fc9bb38c8e7c9087725d40a8bbfebd6b51d2ffc8cabc81827d5a33', line: 'Your everyday companion.', intro: 'Nomi looks after the small things that fill up a day.', what: 'It reads your calendar and inbox together, works out what needs you today, and handles the rest in the background.',
       can: [['227f7f4155417f', 'Plans your day around your meetings'], ['7f41635549417f', 'Drafts replies for you to approve'], ['081c3e3e3e7f08', 'Reminds you at a useful moment']] },
-    { name: 'Atlas', role: 'Research Agent', colour: '#3f8cff', line: 'Clear answers, with sources.', intro: 'Atlas turns an open question into a clear answer.', what: 'It reads widely, compares what it finds, and gives you a short summary with a link behind every claim.',
+    { name: 'Atlas', role: 'Research Agent', colour: '#3f8cff', voice: 'voices/atlas.wav', secs: 18.5, shape: '759025b4c7b6b0c8b3a293641657edaeb5d4b09fac779591c098914012ffabbabf8d92927683a57c3c30d5aabcbdbc9d5b33d9b59ebab791b3b5a6ce88a1613f', line: 'Clear answers, with sources.', intro: 'Atlas turns an open question into a clear answer.', what: 'It reads widely, compares what it finds, and gives you a short summary with a link behind every claim.',
       can: [['3c4242423c0301', 'Searches many sources at once'], ['77555555555577', 'Compares options side by side'], ['7c46415d415d7f', 'Writes summaries with sources']] },
-    { name: 'Pixel', role: 'Creative Agent', colour: '#ff9ecb', line: 'Rough idea in, first draft out.', intro: 'Pixel helps when the page is still blank.', what: 'Give it a rough idea and it returns several directions, then reworks the one you pick until it feels right.',
+    { name: 'Pixel', role: 'Creative Agent', colour: '#ff9ecb', voice: 'voices/pixel.wav', secs: 21.3, shape: 'b3729ebcb5aac8d9c8d384172dddd4a7cef3c0caa1825117c9aeb3c9c1cce89343177cbba8ff798719aad0b6bcd9dcbec8c9a0688b1bb59df8e69cb7a4be7b4b', line: 'Rough idea in, first draft out.', intro: 'Pixel helps when the page is still blank.', what: 'Give it a rough idea and it returns several directions, then reworks the one you pick until it feels right.',
       can: [['08081c7f1c0808', 'Suggests ideas and directions'], ['03070e1c387060', 'Writes and rewrites copy'], ['7f4151454f5f7f', 'Sketches layouts and visuals']] },
-    { name: 'Byte', role: 'Coding Agent', colour: '#35e4f2', line: 'Writes, tests, explains code.', intro: 'Byte works through code the way a careful teammate would.', what: 'It reads the project first, makes the smallest change that solves the problem, and explains what it did.',
+    { name: 'Byte', role: 'Coding Agent', colour: '#35e4f2', voice: 'voices/byte.wav', secs: 21.6, shape: '988568a39f946016acc8d0e4d6bdadafb4c0ab8fb16d3942ffc9d2c8be9c7951b0c38dc0cb8f683f1ac4c0c79dd0bac1b6c9c6734f21c4bcc2b0aabc9baa6336', line: 'Writes, tests, explains code.', intro: 'Byte works through code the way a careful teammate would.', what: 'It reads the project first, makes the smallest change that solves the problem, and explains what it did.',
       can: [['00142241221400', 'Builds features from a description'], ['221c7f1c7f1c22', 'Tracks down bugs and fixes them'], ['7f41514951477f', 'Runs tests and reports the results']] },
-    { name: 'Penny', role: 'Finance Agent', colour: '#ecd09a', line: 'Keeps your numbers in order.', intro: 'Penny shows you where the money goes.', what: 'It sorts spending into clear groups, tracks budgets through the month, and tells you when something looks unusual.',
+    { name: 'Penny', role: 'Finance Agent', colour: '#ecd09a', voice: 'voices/penny.wav', secs: 17.4, shape: '61844857bdb49f826668535b907b949189a197946f63521419c7d7b59eb6bcb682745d131366ffd4d39d683a1e14149fc59ca4bc8a6fa587c683a67fa1582e1c', line: 'Keeps your numbers in order.', intro: 'Penny shows you where the money goes.', what: 'It sorts spending into clear groups, tracks budgets through the month, and tells you when something looks unusual.',
       can: [['1c225d515d221c', 'Sorts expenses and receipts'], ['0105051515557f', 'Tracks budgets month by month'], ['081c1436367f77', 'Flags charges that look unusual']] },
-    { name: 'Scout', role: 'Planning Agent', colour: '#86efc0', line: 'From first idea to done.', intro: 'Scout breaks a big goal into steps you can start on.', what: 'It puts the steps in order, spots what depends on what, and adjusts the plan when a date moves.',
+    { name: 'Scout', role: 'Planning Agent', colour: '#86efc0', voice: 'voices/scout.wav', secs: 21.0, shape: 'a49584ffbcc0bad39ace7c5d9fddb8b2e189a9c3d19e905cd9ecddb9baab85609b9be9d59fe8bdb8d0b1969d6088dbd5a5b9b0ccabb29819e3df8edce99cc670', line: 'From first idea to done.', intro: 'Scout breaks a big goal into steps you can start on.', what: 'It puts the steps in order, spots what depends on what, and adjusts the plan when a date moves.',
       can: [['5f005f005f005f', 'Splits goals into small steps'], ['407e7e7e404040', 'Sets milestones and dates'], ['1c3e363e1c0808', 'Replans when things change']] },
-    { name: 'Echo', role: 'Support Agent', colour: '#ff9160', line: 'Every customer gets a reply.', intro: 'Echo makes sure no customer is left waiting.', what: 'It answers the common questions from your own help pages, and passes the difficult ones to you with the whole story attached.',
+    { name: 'Echo', role: 'Support Agent', colour: '#ff9160', voice: 'voices/echo.wav', secs: 21.5, shape: 'd19686d297858d165bfdd6a6b59e8ee1c09b6e4713bda6e1c1b7cc9824aacfe29f925e14afc2adbaa0c48b919eb49d692f18d5ffd967b897b0cca78c95bc8144', line: 'Every customer gets a reply.', intro: 'Echo makes sure no customer is left waiting.', what: 'It answers the common questions from your own help pages, and passes the difficult ones to you with the whole story attached.',
       can: [['7f4155417f3010', 'Answers common questions'], ['1c22494d41221c', 'Follows up on open requests'], ['081c3e7f1c1c1c', 'Passes tricky cases to a person']] },
-    { name: 'Lingo', role: 'Translation Agent', colour: '#c8f55a', line: 'Say it in any language.', intro: 'Lingo helps your words travel.', what: 'It translates for meaning rather than word by word, keeps your tone, and points out phrases that may not carry over.',
+    { name: 'Lingo', role: 'Translation Agent', colour: '#c8f55a', voice: 'voices/lingo.wav', secs: 22.7, shape: 'b39c3aaf79aab2b056186cc0b4d3b4918a9f93b6bc897141189ac2caa1958ba24e19afb9ff6d54167fadb5b4a097a2989aab70511a9db2ec7aa081a584994c2d', line: 'Say it in any language.', intro: 'Lingo helps your words travel.', what: 'It translates for meaning rather than word by word, keeps your tone, and points out phrases that may not carry over.',
       can: [['1c2a497f492a1c', 'Translates messages and documents'], ['047e0400103f10', 'Keeps your tone in both directions'], ['0103064c783000', 'Checks names, dates and terms']] },
-    { name: 'Sage', role: 'Learning Agent', colour: '#ff5566', line: 'Learn anything, step by step.', intro: 'Sage teaches at the pace you need.', what: 'It finds out what you already know, explains the next piece in plain words, and comes back to the parts that did not stick.',
+    { name: 'Sage', role: 'Learning Agent', colour: '#ff5566', voice: 'voices/sage.wav', secs: 19.4, shape: '7cad9a53b3b9ceaeb88c6791af97591488c8bbc3d2bbcf818f9cc4b5886f1523f7b8bb8ea2b28adc9c6a1481ffd2ccebb763c7bbade4bd84a0e291ccbca2654a', line: 'Learn anything, step by step.', intro: 'Sage teaches at the pace you need.', what: 'It finds out what you already know, explains the next piece in plain words, and comes back to the parts that did not stick.',
       can: [['7749494949497f', 'Builds lessons around your goal'], ['3c42020c080008', 'Explains hard ideas simply'], ['08087f3e1c3622', 'Quizzes you and tracks progress']] },
-    { name: 'Quill', role: 'Notes Agent', colour: '#fff0d0', line: 'Meetings in, clear notes out.', intro: 'Quill remembers the meeting so you can take part in it.', what: 'It turns a long conversation into a short summary, with the decisions, the open questions and who is doing what.',
+    { name: 'Quill', role: 'Notes Agent', colour: '#fff0d0', voice: 'voices/quill.wav', secs: 17.8, shape: 'ffc85eb2a48fdccebdbea4889592a7a791ac922deda5aeddd1aab8e5b2a44f28fbe2d299a7a2b3abddb7aedeb688c5a8c795528bfec3dbd1a0c8d799d08b7e2f', line: 'Meetings in, clear notes out.', intro: 'Quill remembers the meeting so you can take part in it.', what: 'It turns a long conversation into a short summary, with the decisions, the open questions and who is doing what.',
       can: [['1c1c1c5d3e081c', 'Takes notes while you talk'], ['7f007c007f0078', 'Writes short, clear summaries'], ['7f41434569517f', 'Lists the actions and owners']] },
   ];
   const N = AGENTS.length,
@@ -38,6 +38,8 @@
   const icon = (hex) => { let d = ''; for (let y = 0; y < 7; y++) { const row = parseInt(hex.substr(y * 2, 2), 16); for (let x = 0; x < 7; x++) if (row >> (6 - x) & 1) d += `M${x} ${y}h1v1h-1z`; } return `<svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path d="${d}"/></svg>`; };
   const letters = (el, text) => { el.innerHTML = `<span class="sr">${text}</span>` + window.NomiPixels(text); };
 
+  const voice = window.NomiVoice($('.voice'), () => focusOn(active)); $('.voice').addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && moving && ring.target === null && !ring.drag && ring.risen) focusOn(active); }); /* the ring comes to rest for it */
+
   /* ---------- Carousel ---------- */
   let active = 0, pos = 0, speed = 0, moving = false, swiped = false; /* speed: agents a second */
   let inside = false, hot = 0, lit = 0; /* inside: a mouse is over the front sphere. hot: how far its paw has come up, 0 to 1. lit: whose paw it is */
@@ -45,7 +47,7 @@
   root.style.setProperty('--count', N); dots.innerHTML = AGENTS.map(() => '<i></i>').join('');
   function label() {
     const a = AGENTS[active], n = two(active + 1);
-    letters($('.dir-name'), `${n}. ${a.name.toUpperCase()}`); $('.dir-role').textContent = a.role; $('.dir-line').textContent = a.line;
+    letters($('.dir-name'), `${n}.${a.name.toUpperCase()}`); $('.dir-role').textContent = a.role; voice.show(a);
     $('.dir-count').textContent = `${n} / ${two(N)}`; orb.setAttribute('aria-label', `Open ${a.name}, ${a.role}`);
     $('.dir-explore').setAttribute('aria-label', `Explore ${a.name}`);
     [...dots.children].forEach((d, i) => d.classList.toggle('on', i === active));
@@ -64,7 +66,7 @@
   const turn = (dir) => { if (!box.open && !ring.drag) aim((ring.target ?? nearest(ring.angle)) - dir * DEG); }; /* 1: next, -1: previous. Quick clicks add up */
   function glide(dt, now) {
     if (!ring.risen && watched) { ring.intro ??= now; if (now - ring.intro >= RISE) { ring.intro = null; ring.risen = true; } }
-    const paused = ring.hover || ring.keys || ring.drag || box.open || now < ring.hold, cruise = RING.autoplay === 'drift' && gl && !still && !paused && ring.risen ? RING.speed * ring.dir : 0;
+    const paused = ring.hover || ring.keys || voice.busy || ring.drag || box.open || now < ring.hold, cruise = RING.autoplay === 'drift' && gl && !still && !paused && ring.risen ? RING.speed * ring.dir : 0;
     if (ring.drag) { /* the hand has it */
     } else if (!ring.risen) ring.velocity = 0;
     else if (ring.target !== null) {
@@ -87,7 +89,7 @@
   }
   $('.dir-prev').addEventListener('click', () => turn(-1)); $('.dir-next').addEventListener('click', () => turn(1));
   root.addEventListener('keydown', (e) => {
-    if (box.open) return; const k = e.key; if (k === 'ArrowRight') turn(1); else if (k === 'ArrowLeft') turn(-1); else if (k === 'Home') focusOn(0); else if (k === 'End') focusOn(N - 1); else return; e.preventDefault();
+    if (box.open || e.target.matches('input')) return; const k = e.key; if (k === 'ArrowRight') turn(1); else if (k === 'ArrowLeft') turn(-1); else if (k === 'Home') focusOn(0); else if (k === 'End') focusOn(N - 1); else return; e.preventDefault();
   });
   root.addEventListener('focusin', (e) => { ring.keys = e.target.matches(':focus-visible'); }); root.addEventListener('focusout', () => { ring.keys = false; });
   for (const k of ['pointermove', 'pointerdown']) addEventListener(k, () => { ring.keys = false; }, { passive: true }); /* back on the mouse or a finger */
@@ -96,7 +98,7 @@
      A single click therefore waits a moment before it acts, in case a second one follows */
   const TWICE = 450, WAIT = 280; let first = null, later = 0, tapped = 0, down = [0, 0];
   const soon = (act) => { clearTimeout(later); ring.hold = performance.now() + HOLD; later = setTimeout(() => { if (!box.open) act(); }, WAIT); };
-  const mine = (e) => !box.open && !e.target.closest('.dir-card, .dir-arrow, dialog');
+  const mine = (e) => !box.open && !e.target.closest('.dir-card, .dir-explore, .dir-arrow, dialog');
   const spot = (e) => { const r = root.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const near = (x, y) => Math.abs(x - L.x) < L.rx + L.R && y > L.floor - 2 * L.ry - L.R && y < L.floor + L.R * 0.4;
   const swing = (px) => px * DEG / L.step; /* so the sphere at the front stays under the hand */
@@ -137,7 +139,7 @@
   /* The mouse over the ring or its controls eases it to a stop, and the view leans a little toward the pointer */
   root.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch' || ring.drag) return; const at = spot(e), own = mine(e) && !e.target.closest('button'), on = near(...at);
-    ring.hover = on || !!e.target.closest('.dir-card, .dir-steps, dialog'); ring.lean = still ? null : [clamp((at[0] - L.x) / (L.rx + L.R), -1, 1), clamp((at[1] - L.floor + L.ry) / (L.ry + L.R), -1, 1)];
+    ring.hover = on || !!e.target.closest('.voice, .dir-explore, .dir-steps, dialog'); ring.lean = still ? null : [clamp((at[0] - L.x) / (L.rx + L.R), -1, 1), clamp((at[1] - L.floor + L.ry) / (L.ry + L.R), -1, 1)];
     root.style.cursor = !own || !on ? '' : under(...at) ? 'pointer' : '';
   });
   root.addEventListener('pointerleave', () => { ring.hover = false; ring.lean = null; });
@@ -179,15 +181,14 @@
   function layout() {
     const W = root.clientWidth, H = root.clientHeight, card = $('.dir-card'), foot = $('.dir-foot').offsetHeight, u = Math.min(H / 941, W / 1672), wide = matchMedia('(min-width: 900px)').matches; /* the same switch as the stylesheet, whatever the scrollbar takes */
     let R, x, floor, rx, ry;
-    if (wide) { /* heading and panel on the left, the ring on the right */
-      R = 104 * u; ry = TILT * R; floor = Math.min(H - foot - 60 * u, H * 0.76);
-      const from = card.offsetLeft + card.offsetWidth + 22 + SIDE * R, to = W - card.offsetLeft - SIDE * R; rx = Math.min(372 * u, (to - from) / 2);
-      x = clamp(Math.max(W * 0.59 + 158 * u, card.offsetLeft + card.offsetWidth + 671 * u + 18), from + rx, to - rx);
-    } else { /* heading on top, then the ring in the middle of the free space, then the panel */
+    if (wide) { /* heading on top, the ring in the middle, the name and the sound bar right under the front sphere */
+      R = 104 * u; ry = TILT * R; floor = Math.min(H - foot - card.offsetHeight - 40 * u, H * 0.715);
+      x = W / 2; rx = Math.min(372 * u, W / 2 - 40 - SIDE * R);
+    } else { /* heading on top, then the ring in the middle of the free space, then the name and the sound bar */
       const phone = matchMedia('(max-width: 599px)').matches, head = $('.dir-head').offsetTop + $('.dir-head').offsetHeight, low = card.offsetTop - (phone ? 14 : 24);
-      R = Math.min(W * (phone ? 0.132 : 0.118), H * 0.082); ry = TILT * R; floor = Math.min(low - R * 0.3, (head + low + 2 * ry + R * 0.6) / 2); x = W / 2; rx = Math.min(W / 2 - card.offsetLeft * 0.6 - SIDE * R, R * 3.7);
+      R = Math.min(W * (phone ? 0.132 : 0.118), H * 0.082); ry = TILT * R; floor = mix(Math.min(low - R * 0.3, (head + low + 2 * ry + R * 0.6) / 2), low - R * 0.3, 0.72); x = W / 2; rx = Math.min(W / 2 - 10 - SIDE * R, R * 3.7);
     }
-    L = { W, H, R, x, floor, rx, ry, step: rx * Math.sin(STEP), pool: [x, floor - ry, 4.8 * R, 1.07 * R] };
+    L = { W, H, R, wide, x, floor, rx, ry, step: rx * Math.sin(STEP), pool: [x, floor - ry, 4.8 * R, 1.07 * R] };
     const set = (k, v) => root.style.setProperty(k, v + 'px');
     set('--orb', 2 * R); set('--orb-x', x); set('--orb-y', floor - R); set('--floor', floor); set('--gap', L.step);
   }
@@ -205,13 +206,14 @@
   /* scene(): everything behind the glass. The spheres call it again with bent coordinates, which is what makes them refract */
   const SCENE = `#version 300 es
   precision highp float; in vec2 vPx; out vec4 o;
-  uniform vec2 uRes; uniform float uTime,uDpr; uniform vec4 uFoot[${N}],uPool; uniform float uShow[${N}];
+  uniform vec2 uRes; uniform float uTime,uDpr,uDrift; uniform vec4 uFoot[${N}],uPool; uniform float uShow[${N}];
   float h1(float n){ return fract(sin(n*91.345)*47453.5453); }
   vec3 scene(vec2 px){
     vec2 v=px/uRes-.5; float g=.031-.018*dot(v,v)*2., row=floor(px.y/4.);
     g+=.008*step(.5,fract(px.y/4.))*(.4+h1(row)); /* scanlines */
-    float band=floor(px.y/12.), seg=floor((px.x+uTime*(h1(band)-.5)*20.)/(60.+200.*h1(band+3.))); /* faint broken dashes */
+    float band=floor((px.y-uDrift)/12.), seg=floor((px.x+uTime*(h1(band)-.5)*20.)/(60.+200.*h1(band+3.))); /* faint broken dashes */
     g+=.016*step(.93,h1(band*3.1+seg*7.7))*smoothstep(.05,.45,abs(v.x));
+    float far=floor((px.y-uDrift*2.2)/7.)+500., bit=floor((px.x+uTime*(h1(far)-.5)*9.)/(30.+90.*h1(far+3.))); g+=.011*step(.95,h1(far*3.1+bit*7.7))*smoothstep(.05,.45,abs(v.x)); /* and a deeper, slower layer of them */
     /* The room: a soft lamp behind the ring, and its light lying on a polished floor */
     vec2 lamp=(px-vec2(uPool.x,uPool.y-uPool.w*2.6))/vec2(uPool.z*1.1,uPool.w*4.2), lie=(px-uPool.xy)/uPool.zw; float ring=dot(lie,lie), below=smoothstep(-1.1,.1,lie.y);
     g+=.04*exp(-dot(lamp,lamp)*1.5)+.05*below*exp(-ring*.75)*(.8+.2*cos(px.y*.8));
@@ -226,7 +228,7 @@
       float v=.02+one*.6, arc=e.y+.05*max(0.,1.-x2/.2), sm=exp(-pow((ax-.37)/.13,2.)-e.y*e.y/(v*v))*.62+exp(-arc*arc/(one*one*1.4))*step(x2,.2)*.22+exp(-e.y*e.y/(one*one*1.4))*exp(-ax*2.)*.16;
       sm+=dn*(exp(-pow((ax-.6)/.09,2.))+.6*exp(-pow((ax-.3)/.08,2.)))*smoothstep(0.,.1,e.y)*exp(-e.y*3.4)*.07;
       col+=mix(sm*.7,big,s)*show; }
-    return col; }
+    return col*(1.-smoothstep(.66,.985,px.y/uRes.y)); } /* the room gets darker towards page 3 and ends in pure black */
   float dither(){ return (fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.; }
   `;
   const BACK = SCENE + `void main(){ o=vec4(scene(vPx)+dither(),1.); }`;
@@ -283,7 +285,7 @@
     const P = AGENTS.map((_, i) => place(i)), feet = new Float32Array(4 * N), seen = new Float32Array(N), h = hot * hot * (3 - 2 * hot);
     P.forEach((p, i) => { feet.set([p.x, p.floor, p.r, p.sel], 4 * i); seen[i] = p.seen; });
     for (const g of [back, ball]) {
-      gl.useProgram(g.p); gl.uniform2f(g.u('uRes'), W, H); gl.uniform1f(g.u('uTime'), still ? 0.5 : clock); gl.uniform1f(g.u('uDpr'), dpr);
+      gl.useProgram(g.p); gl.uniform2f(g.u('uRes'), W, H); gl.uniform1f(g.u('uTime'), still ? 0.5 : clock); gl.uniform1f(g.u('uDpr'), dpr); gl.uniform1f(g.u('uDrift'), window.NomiLayers ? window.NomiLayers.agents.wall : 0);
       gl.uniform4f(g.u('uPool'), ...L.pool); gl.uniform4fv(g.u('uFoot[0]'), feet); gl.uniform1fv(g.u('uShow[0]'), seen);
     }
     gl.useProgram(back.p); gl.disable(gl.BLEND); gl.uniform4f(back.u('uQuad'), 0, 0, W, H); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -329,7 +331,7 @@
   } catch (err) { if (err) console.error(err); gl = null; root.classList.add('flat'); }
   /* Nothing is drawn while the page is off screen. The spheres wait until most of the page can be seen, and rise again on every new visit */
   new IntersectionObserver((es) => {
-    const e = es[es.length - 1], r = e.intersectionRect.height / Math.min(root.clientHeight, innerHeight); visible = e.isIntersecting && r > 0.02;
+    const e = es[es.length - 1], r = e.intersectionRect.height / Math.min(root.clientHeight, innerHeight); visible = e.isIntersecting && r > 0.02; if (r < 0.3) voice.pause();
     if (r > 0.7) watched = true; else if (!visible) { if (watched && !still) { ring.risen = false; ring.intro = null; } watched = false; } wake();
   }, { threshold: [0, 0.1, 0.3, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 1] }).observe(root);
   document.addEventListener('visibilitychange', wake);

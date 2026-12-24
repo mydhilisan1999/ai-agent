@@ -7,7 +7,7 @@
   /* ---------- Pixel lettering: "row*repeat" on a 10-row grid ---------- */
   const F = '#######', S = '##...##', L = '##.....', R = '.....##';
   const G = {
-    '.': ['..*8', '##*2'],
+    '.': ['..*8', '##*2'], ',': ['...*7', '.##*2', '##.'],
     A: ['..###..', '.#####.', S + '*3', F + '*2', S + '*3'], B: ['######.*2', S + '*2', '######.*2', S + '*2', '######.*2'],
     C: [F + '*2', L + '*6', F + '*2'], D: ['######.*2', S + '*6', '######.*2'], E: [F + '*2', L + '*2', '#####..*2', L + '*2', F + '*2'],
     F: [F + '*2', L + '*2', '#####..*2', L + '*4'], G: [F + '*2', L + '*2', '##..###*2', S + '*2', F + '*2'], H: [S + '*4', F + '*2', S + '*4'],
@@ -91,13 +91,16 @@ const blinkAt = (t) => { const c = t % 4.3; return c < 0.16 || (c > 0.34 && c < 
 const earAt = (t) => { const c = t % 5.7; return c < 0.5 ? Math.sin(c * 25) * (1 - c * 2) : 0; };
 
 const hero = $('#home');
+/* How far layers.js has moved an element away from its own place: everything that is measured here means the place itself */
+const risen = (el) => { let y = 0; for (let e = el; e && e.tagName !== 'SECTION'; e = e.parentElement) if (e._gsap) y += parseFloat(e._gsap.y) || 0; return y; };
+const depth = (name) => (window.NomiLayers ? window.NomiLayers[name] : { wall: 0 });
 /* The part of the wall Nomi may use without touching the copy, the menu or the edges */
 function room() {
   const edge = (el, k) => el.getBoundingClientRect()[k], H = hero.getBoundingClientRect();
   const copy = [...document.querySelectorAll('.hero-copy h1 svg, .hero-copy .lede, .hero-copy .actions > *, .hero-copy .facts li')];
   return {
     left: small() ? H.left + 4 : Math.max(...copy.map((el) => edge(el, 'right'))) + 24, right: H.right - 4,
-    top: (small() ? edge($('.hero-copy .facts'), 'bottom') : H.top) + 8, nav: $('.top nav').getBoundingClientRect(),
+    top: (small() ? edge($('.hero-copy .facts'), 'bottom') - risen($('.hero-copy .facts')) : H.top) + 8, nav: $('.top nav').getBoundingClientRect(),
     bubble: bubble.getBoundingClientRect(),
   };
 }
@@ -130,52 +133,6 @@ hero.addEventListener('click', (e) => {
 });
 addEventListener('resize', () => bubble.classList.contains('hush') || placeBubble());
 
-  /* ---------- Daily rhythm ---------- */
-  const DAY = [
-    [0, 'Asleep on your notifications. Nothing gets past the paws.'],
-    [6.5, 'Big stretch. The overnight mail is sorted before you reach for your phone.'],
-    [9, 'Your morning in three lines: what matters, what moved, what can wait.'],
-    [12.5, 'Lunch goes on the calendar and nobody is allowed to book over it.'],
-    [15, 'Focus time. Nomi sits by the door and turns meetings away.'],
-    [18.5, 'Dinner is booked, loose ends are filed, tomorrow is laid out.'],
-    [22, 'Lights out. Nomi curls up and keeps one ear open for emergencies.'],
-  ];
-  const hour = $('#hour'), clock = $('#clock'), moment = $('#moment'), stops = $('#stops'), rhythm = $('#rhythm');
-  const fmt = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
-  const darkness = (h) => Math.max(1 - smooth(5.6, 6.2, h), smooth(19.7, 20.3, h));
-  let shownHour = +hour.value / 60, touched = false;
-  DAY.slice(1).forEach(([h]) => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = fmt(h * 60);
-    b.style.left = (h * 60 / 1425 * 100) + '%';
-    b.addEventListener('click', () => { touched = true; hour.value = h * 60; setHour(); });
-    stops.append(b);
-  });
-  function setHour() {
-    const h = +hour.value / 60; let i = DAY.length - 1; while (DAY[i][0] > h) i--;
-    clock.innerHTML = pixels(fmt(+hour.value));
-    if (moment.textContent !== DAY[i][1]) moment.textContent = DAY[i][1];
-    hour.setAttribute('aria-valuetext', fmt(+hour.value) + '. ' + DAY[i][1]);
-    [...stops.children].forEach((b, n) => b.setAttribute('aria-current', n === i - 1));
-    if (still) { shownHour = h; requestAnimationFrame(paintAll); }
-  }
-  hour.addEventListener('input', () => { touched = true; setHour(); });
-  setHour();
-
-  /* ---------- Form ---------- */
-  const form = $('#form'), status = $('#status');
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const url = form.dataset.endpoint;
-    if (!form.email.checkValidity()) { status.textContent = 'That email looks unfinished. Try the form name@example.com.'; form.email.focus(); return; }
-    if (!url) { status.textContent = 'Sign-ups are not open yet, so your email was not saved.'; return; }
-    status.textContent = 'Sending...';
-    try {
-      const r = await fetch(url, { method: 'POST', body: new FormData(form) });
-      if (!r.ok) throw 0;
-      form.reset(); status.textContent = 'Got it. Nomi is on the way.';
-    } catch { status.textContent = 'That did not go through. Check your connection and try again.'; }
-  });
-
   /* ---------- Scenes ---------- */
   const views = [...document.querySelectorAll('canvas[data-view]')].map((el) => ({ el, name: el.dataset.view, on: false }));
   try { views.forEach((v) => { v.nomi = window.Kitten && window.Kitten.scene(v.el); if (v.nomi) v.nomi.onready = () => v.on && paint(v, still ? 1 : performance.now() / 1000); }); } catch (err) { console.error(err); }
@@ -195,33 +152,14 @@ addEventListener('resize', () => bubble.classList.contains('hush') || placeBubbl
     return v.head;
   }
 
-  /* ---------- What the kitten does on its cloud. Every pose is a frame for Kitten.scene; hours blend from one into the next ---------- */
-  const N3 = window.Nomi3D.kit, POSE = N3.POSE, TOP = 0.9; /* TOP: height of the cloud's back */
-  const bump = (a, b, c, d, v) => smooth(a, b, v) * (1 - smooth(c, d, v)), wave = (t, period, len) => { const c = (t % period) / len; return c < 1 ? Math.sin(c * Math.PI) : 0; };
-  const mixF = (a, b, k) => k <= 0 ? a : { ...a, hip: N3.mixV(a.hip, b.hip, k), yaw: N3.mix(a.yaw, b.yaw, k), p: N3.blend(a.p, b.p, k), head: N3.mixV(a.head, b.head, k), headAt: b.headAt, hk: k, paws: b.paws.map((p, i) => [a.paws && a.paws[i] ? N3.mixV(a.paws[i][0], p, k) : p, Math.max(k, a.paws && a.paws[i] ? a.paws[i][1] : 0)]) };
-  /* Lying with the paws over the edge, exactly as on the first page */
-  const lying = (t, head, sleep) => { const br = Math.sin(t * 1.5); return { hip: [0.98, 1.2 + br * 0.014, -0.3], yaw: -1, p: { ...POSE.lie, st: 1.25 + br * 0.028 }, headAt: [-0.42, 1.27 + br * 0.02 + (1 - sleep) * 0.1, 0.55], head: [0.88 + head[0] * 0.6 * (1 - sleep), 0.05 - 0.05 * (1 - sleep) + head[1] * 0.6 * (1 - sleep), -0.2 + 0.1 * (1 - sleep)], paws: [[-1, 1, 1.12], [-0.22, 0.98, 1.2]] }; };
+  /* ---------- What the kitten does on its cloud. Every pose is a frame for Kitten.scene ---------- */
+  const N3 = window.Nomi3D.kit, POSE = N3.POSE;
   const scenes = {
-    rhythm(v, w, h, t) {
-      const target = +hour.value / 60; shownHour += (target - shownHour) * (still ? 1 : 0.14);
-      const H = shownHour, n = darkness(H), dark = n > 0.5, m = small(), asleep = Math.max(1 - smooth(5.5, 6.1, H), smooth(20.6, 21.6, H)); rhythm.classList.toggle('night', dark);
-      const top = m ? $('#moment').getBoundingClientRect().bottom - rhythm.getBoundingClientRect().top + 6 : -60, base = h - (m ? 128 : 112), unit = m ? Math.min(w / 5.3, (base - top) / 5) : Math.min((base - 90) / 4.9, w * 0.085);
-      const o = { x: w * (m ? 0.5 : 0.71), y: base - unit * 0.62, unit }, head = look(v, o, 2.9, [-0.12, 0.02]);
-      const lie = Math.max(1 - smooth(5.7, 6.3, H), smooth(17.2, 18.2, H)), stretch = bump(5.8, 6.4, 6.9, 7.8, H), lunch = bump(11.7, 12.3, 13, 13.8, H), focus = bump(14, 14.8, 15.8, 16.8, H), yawn = Math.max(stretch, still ? 0 : wave(t, 17, 2.4) * lie * (1 - asleep));
-      const lick = 0.5 + 0.5 * Math.sin(t * 5), sit = { hip: [0.05, POSE.sit.hy + TOP, 0], yaw: -0.22 * (1 - focus), p: POSE.sit, head: [head[0] + 0.1, head[1] + 0.012 * Math.sin(t * 2), 0.05 * Math.sin(t * 0.6)] }; let f = sit;
-      if (lunch > 0) f = { ...f, paws: [null, [[0.4, 2.24 + 0.1 * lick, 1.16], lunch]], head: [f.head[0] * (1 - lunch) + 0.12 * lunch, f.head[1] * (1 - lunch) + (0.1 + 0.05 * lick) * lunch, 0.12 * lunch] }; /* a wash after lunch */
-      if (stretch > 0) { const p = N3.blend(POSE.sit, { ...POSE.crouch, st: 0.9, pitch: 0.46, paw: [0.34, -0.3, 1.18] }, stretch); f = { ...f, p, hip: [0.05, p.hy + TOP, -0.16 * stretch], head: [f.head[0] * (1 - stretch), f.head[1] - 0.22 * stretch, 0] }; }
-      f = mixF(f, lying(t, head, asleep), smooth(0, 1, lie));
-      const tw = earAt(t); f = { ...f, roll: 0, ear: [-0.08 * asleep, -0.08 * asleep + tw * 0.16], perk: focus, open: (1 - asleep) * (1 - Math.max(0, yawn)) * (1 - 0.9 * lunch) * (1 - blinkAt(t + 2)), gaze: [clamp(head[0] * 0.5, -0.3, 0.3), clamp(-head[1], -0.25, 0.25)], mouth: Math.max(yawn, lunch * 0.35 * lick), sway: 1 - 0.6 * asleep };
-      return { ...o, f, lift: still ? 0 : Math.sin(t * 0.9) * 0.05, scene: 1, night: n, top, base, lines: [w * (m ? 0.5 : 0.68), h - (m ? 170 : 200)], size: m ? Math.min(w * 0.27, 105) : Math.min((h - 260) * 0.36, w * 0.165), paper: 0.933 - n * 0.866, ink: dark ? 0.8 : 0.06 };
-    },
-    adopt(v, w, h, t) {
-      const m = small(), top = (m ? form : $('.adopt h2')).getBoundingClientRect().bottom - v.el.getBoundingClientRect().top + 8, low = $('#status').getBoundingClientRect().bottom - v.el.getBoundingClientRect().top, base = h - (m ? 52 : 60);
-      const unit = Math.min((base - low - 6) / 4.0, w / 5.4), o = { x: w / 2 - 0.1 * unit, y: base - unit * 0.3, unit }, typing = document.activeElement === form.email, head = look(v, o, 2.4, [0, -0.06]);
-      const wv = still ? 0 : wave(t + 1, 11, 2.2), tap = (i) => 0.06 * Math.max(0, Math.sin(t * 3 + i * 2.6)) * (typing ? 1 : 0); /* looks up from its cloud, paws over the edge; now and then one of them waves */
-      const f = { hip: [0, 1.0, -0.42], yaw: 0, roll: 0.02 * Math.sin(t * 0.7), p: { ...POSE.sit, st: 1.02, pitch: 0.34, tail: POSE.sit.tail }, head: typing ? [head[0] * 0.3, -0.3, 0.06] : [head[0], head[1], 0.06 * Math.sin(t * 0.5) + 0.12 * wv],
-        paws: [[[-0.62, 1.0 + tap(0), 1.24], 1], [N3.mixV([0.36, 1.0 + tap(1), 1.3], [1.05, 2.15 + 0.14 * Math.sin(t * 11), 1.05], smooth(0, 0.5, wv)), 1]], ear: [0.05, 0.05 + earAt(t + 1) * 0.16], perk: typing ? 1 : 0.3, open: 1 - blinkAt(t + 1), gaze: [clamp(head[0] * 0.5, -0.3, 0.3), typing ? 0.25 : clamp(-head[1], -0.25, 0.25)], mouth: 0.5 * wv };
-      return { ...o, f, lift: still ? 0 : Math.sin(t * 0.9 + 1) * 0.04, scene: 2, top, base, lines: [w / 2, h + 0.2 * (m ? Math.min(w * 0.5, h * 0.27) : Math.min(h * 0.37, w * 0.32))], size: m ? Math.min(w * 0.5, h * 0.27) : Math.min(h * 0.37, w * 0.32), paper: 0.933, ink: 0.06 };
+    call(v, w, h, t) { /* small, on its cloud above the headline; it looks down at the phone number while someone types */
+      const top = v.el.getBoundingClientRect().top, slot = $('.call-cat').getBoundingClientRect(), bar = $('#call-form'), unit = Math.min(slot.height / 4.1, w / 5.4), o = { x: w / 2 - 0.1 * unit, y: slot.bottom - top - unit * 0.3, unit }, typing = document.activeElement === bar.phone, head = look(v, o, 2.4, [0, 0]);
+      const f = { hip: [0, 1.0, -0.42], yaw: 0, roll: 0.02 * Math.sin(t * 0.7), p: { ...POSE.sit, st: 1.02, pitch: 0.34, tail: POSE.sit.tail }, head: typing ? [head[0] * 0.3, 0.3, 0.05] : [head[0], head[1], 0.06 * Math.sin(t * 0.5)],
+        paws: [[[-0.62, 1.0, 1.24], 1], [[0.36, 1.0, 1.3], 1]], ear: [0.05, 0.05 + earAt(t + 3) * 0.16], perk: 0.6, open: 1 - blinkAt(t + 2.3), gaze: [clamp(head[0] * 0.5, -0.3, 0.3), typing ? -0.25 : clamp(-head[1], -0.25, 0.25)], mouth: 0 };
+      return { ...o, f, lift: still ? 0 : Math.sin(t * 0.9) * 0.05, drift: depth('call').wall, top: $('#call-title').offsetTop + $('#call-title').offsetHeight / 2, lines: [w / 2, bar.offsetTop + bar.offsetHeight / 2], size: Math.max(150, Math.min(w * 0.25, h * 0.45)), paper: 0.933, ink: 0.06 };
     },
   };
 
@@ -237,20 +175,11 @@ addEventListener('resize', () => bubble.classList.contains('hush') || placeBubbl
 
   if (still) { addEventListener('resize', paintAll); return; }
 
-  /* The clock runs from dawn to nine the first time the section is seen */
-  hour.value = 300; setHour(); shownHour = 5;
-  new IntersectionObserver(([e], io) => {
-    if (!e.isIntersecting) return; io.disconnect();
-    const run = setInterval(() => {
-      if (touched || +hour.value >= 540) return clearInterval(run);
-      hour.value = +hour.value + 15; setHour();
-    }, 130);
-  }, { threshold: 0.6 }).observe(rhythm);
-
-  let last = 0;
+  let last = 0, drawn = 0;
   (function loop(now) {
     requestAnimationFrame(loop);
-    if (!now || now - last < 30) return; /* about 30 fps suits the pixel look and saves battery */
+    const deep = depth('call').wall;
+    if (!now || (now - last < 30 && (deep === drawn || small()))) return; drawn = deep; /* about 30 fps suits the pixel look and saves battery */
     last = now; views.forEach((v) => v.on && paint(v, now / 1000));
   })();
 })();
