@@ -12,7 +12,12 @@
   const names = new Intl.DisplayNames(['en'], { type: 'region' });
   const list = Object.keys(CODES).map((id) => [id, names.of(id.toUpperCase())]).sort((a, b) => a[1].localeCompare(b[1], 'en'));
   pick.innerHTML = list.map(([id, name]) => `<option value="${id}">${name} (+${CODES[id]})</option>`).join('');
-  const show = () => { const id = pick.value; form.querySelector('.call-flag').innerHTML = F && F.has(id) ? F.svg(id) : `<i>${id.toUpperCase()}</i>`; form.querySelector('.call-place b').textContent = '+' + CODES[id]; };
+  /* The flag in its own colours: drawn in world.js for the countries of page 3, a file of art/flags (country-flag-icons, MIT) for all others, loaded only when chosen. Two letters if it cannot be loaded */
+  const flag = (id) => {
+    const box = form.querySelector('.call-flag'); if (F && F.has(id)) { box.innerHTML = F.svg(id); return; }
+    const img = new Image(24, 16); img.className = 'flag'; img.alt = ''; img.onerror = () => { if (img.parentNode === box) box.innerHTML = `<i>${id.toUpperCase()}</i>`; }; img.src = `art/flags/${id}.svg`; box.replaceChildren(img);
+  };
+  const show = () => { const id = pick.value; flag(id); form.querySelector('.call-place b').textContent = '+' + CODES[id]; };
   { /* a first guess from the visitor's clock, then language; never sent anywhere */
     const zone = { 'Asia/Kolkata': 'in', 'Asia/Calcutta': 'in', 'Europe/London': 'gb', 'Asia/Dubai': 'ae', 'Europe/Berlin': 'de', 'Europe/Paris': 'fr', 'Asia/Tokyo': 'jp', 'Asia/Singapore': 'sg', 'Europe/Madrid': 'es', 'Asia/Qatar': 'qa', 'Asia/Kuala_Lumpur': 'my', 'Europe/Istanbul': 'tr', 'Asia/Kuwait': 'kw', 'Asia/Jakarta': 'id', 'Asia/Muscat': 'om', 'Asia/Manila': 'ph', 'Asia/Bahrain': 'bh' }[Intl.DateTimeFormat().resolvedOptions().timeZone];
     const tongue = ((navigator.language || '').split('-').pop() || '').toLowerCase(); pick.value = zone || (CODES[tongue] && navigator.language.includes('-') ? tongue : 'in'); show();

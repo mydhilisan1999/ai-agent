@@ -178,15 +178,17 @@
   }
   const room = () => { hold.style.setProperty('--share', share); hold.style.setProperty('--ready', -lift + 'px'); };
   const above = () => hold.getBoundingClientRect().top, busy = () => !!(glide || (run && run.isActive()));
-  const play = (n) => { step = n; if (run) run.kill(); run = gsap.to(tl, { time: T[n], duration: Math.max(0.01, T[n] - tl.time()), ease: 'none', onComplete: idle }); };
-  const closing = () => !!glide || (busy() && tl.time() < T[3] - 0.3); /* the third step, until all but its last moment is over */
+  /* A step can be cut short: whoever scrolls on while one is playing gets the rest of it, and the next, at RUSH times the speed, so the page never makes anyone wait */
+  const RUSH = 2.6, BEAT = 240; let began = -1e4; const locked = () => !!glide || performance.now() - began < BEAT; /* BEAT: milliseconds that belong to the scroll that started a step */
+  const play = (n) => { const rate = run && run.isActive() ? RUSH : 1; step = n; began = performance.now(); if (run) run.kill(); run = gsap.to(tl, { time: T[n], duration: Math.max(0.01, (T[n] - tl.time()) / rate), ease: "none", onComplete: idle }); };
+  const closing = locked;
   const root = document.documentElement;
   function stop() { if (!glide) return; glide.kill(); glide = null; root.style.overflowY = ''; }
-  function go(to, most = 1.1) { /* glide to a place on the page */
+  function go(to, most = 0.7, pace = 0.8, ease = "power2.inOut") { /* glide to a place on the page */
     stop(); const o = { y: scrollY }, far = Math.abs(to - o.y); if (far < 1) return; if (hand()) root.style.overflowY = 'hidden'; /* takes the speed out of a flick */
-    glide = gsap.to(o, { y: to, duration: clamp(far / innerHeight * 1.1, 0.35, most), ease: 'power2.inOut', onUpdate: () => scrollTo({ top: o.y, behavior: 'instant' }), onComplete: () => { stop(); idle(); } });
+    glide = gsap.to(o, { y: to, duration: clamp(far / innerHeight * pace, 0.3, most), ease, onUpdate: () => scrollTo({ top: o.y, behavior: 'instant' }), onComplete: () => { stop(); idle(); } });
   }
-  const arrive = () => { go(scrollY + above() + lift); if (!step) play(1); };
+  const arrive = () => { go(scrollY + above() + lift, 1.25, 1.25, "sine.inOut"); /* calm and even: the astronaut of page 2 drifts away during this */ if (!step) play(1); };
   /* The hold is taken out of the page, and the scroll position with it, so nothing moves on the screen; afterwards the page scrolls like any other */
   function spend(back = 0, all = false) { /* back: how far the scroll has already gone up; all: also what has not been scrolled through */
     if (!stay || !share) return; const d = clamp(-above() - lift + back, 0, stay * share); if (d < 1 && !all) return;
@@ -201,7 +203,7 @@
     if (step < 3) {
       if (t - by >= H || t < -(lift + stay * share) - 2) return false;
       if (t > -lift + 2) { arrive(); return true; }
-      if (fresh && !busy()) { if (step === 2) { spend(0, true); go(scrollY + above() + lift + left, 0.9); } play(step + 1); }
+      if (fresh && !locked()) { if (step === 2) { spend(0, true); go(scrollY + above() + lift + left, 0.5); } play(step + 1); }
       return true;
     }
     /* Everything is there: the next new movement, and all after it, is ordinary scrolling. Only the rest of the third one is still caught */
@@ -226,13 +228,13 @@
     gsap.registerPlugin(window.ScrollTrigger); hold.classList.add('held'); const KEY = 'nomi-world';
     addEventListener('scroll', () => { const y = scrollY, back = lastY - y; lastY = y; if (back > 0.5 && !glide) spend(back); follow(back); idle(); }, { passive: true });
     /* Wheel and trackpad. A trackpad keeps sending for a while after the fingers have left it: that is still the same scroll. A new one follows a short silence, grows again, or is a wheel that keeps clicking */
-    let last = -1e4, size0 = 0, peak = 0, low = 0, ended = 0, leave = false; /* low: the smallest since the scroll began to fade; leave: a new one has begun after the third step did */
+    let last = -1e4, size0 = 0, peak = 0, low = 0, leave = false; /* low: the smallest since the scroll began to fade; leave: a new one has begun after the third step did */
     addEventListener('wheel', (e) => {
       if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return; if (e.deltaY < 0) { stop(); last = -1e4; return; }
-      const now = performance.now(), d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1), gap = now - last; if (busy()) ended = now;
-      const click = d >= 80 && d === size0, grows = low > 0 && d > low * 1.7 + 4, fresh = gap > 160 || grows || (click && now - ended > (step === 3 ? 0 : 320)); last = now; size0 = d;
+      const now = performance.now(), d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1), gap = now - last;
+      const click = d >= 80 && d === size0, grows = low > 0 && d > low * 1.7 + 4, steady = now - began > BEAT * 2 && d >= peak * 0.6 && !low, fresh = gap > 160 || grows || click || steady; last = now; size0 = d; /* steady: the fingers are still moving, it is not fading out */
       if (gap > 160 || grows) { peak = d; low = 0; } else { peak = Math.max(peak, d); if (low || d < peak * 0.6) low = low ? Math.min(low, d) : d; }
-      if (step < 3) leave = false; else if (gap > 160 || grows) leave = true;
+      if (step < 3) leave = false; else if (gap > 160 || grows || click || steady) leave = true;
       if (down(d, fresh || leave)) e.preventDefault();
     }, { passive: false });
     addEventListener('keydown', (e) => {
@@ -244,7 +246,7 @@
     addEventListener('touchmove', (e) => {
       if (!touch || e.touches.length > 1) return; const y = e.touches[0].clientY; if (y !== touch.last) touch.down = y < touch.last; const by = touch.y - y; touch.last = y; if (by <= 0 || !e.cancelable) return;
       const t = above(); if (step < 3 && t > -lift + 2 && !glide) return; /* the page still follows the finger; it glides in when that lets go */
-      if (step === 3 && !touch.used && !closing()) { down(0, true); return; } const use = by > 24 && !touch.used && !busy(); if (down(0, use)) { e.preventDefault(); if (use) touch.used = true; }
+      if (step === 3 && !touch.used && !closing()) { down(0, true); return; } const use = by > 24 && !touch.used && !locked(); if (down(0, use)) { e.preventDefault(); if (use) touch.used = true; }
     }, { passive: false });
     for (const k of ['touchend', 'touchcancel']) addEventListener(k, () => { const was = touch; touch = null; let_go = performance.now(); if (was && was.down && !was.used) follow(); idle(); }, { passive: true });
     /* A reload puts the scroll back where it was, so the page has to be as long as it was. Back at the top it starts afresh */

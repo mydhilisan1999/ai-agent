@@ -1,8 +1,8 @@
 /* The astronaut cat of page 2. The track lies over that page only, above its scenery and below its words and buttons. It cuts off at both ends:
-   nothing of the cat can reach the first page, and at the bottom it disappears behind page 3. The window inside it stays on screen until page 2 leaves, then goes with it. */
+   nothing of the cat can reach the first page, and at the bottom it disappears behind page 3. The window inside it stays on the screen. */
 .fall { position: relative; --hold-2: 35vh; --hold-2: 35svh; }
 .fall-track { position: absolute; inset: 0; z-index: 1; overflow: clip; pointer-events: none; }
-.fall-window { position: sticky; top: 0; height: 100vh; height: 100svh; }
+.fall-window { position: fixed; left: 0; right: 0; top: 0; height: 100vh; height: 100svh; } /* it hangs still on the screen, so scrolling cannot shake the cat; the mask of the track cuts it off at the edges of page 2 */
 .fall-cat { position: absolute; left: 0; top: 0; visibility: hidden; will-change: transform; }
 .dir-range { z-index: 1; } /* like all other words on page 2: above the cat */
 /* phones and tablets: the cat passes right behind the title of page 2, so its white words get a dark edge there (not visible on the black page itself) */

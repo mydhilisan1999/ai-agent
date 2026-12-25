@@ -5,7 +5,7 @@
 
 (function () {
   'use strict';
-  const FULL = [848, 478], PART = [256, 22, 592, 456], FEET = 425, MID = 515, PIXEL = 3; /* in pixels of the original video, whatever size the files have: the picture, the part of it on the sheet, the line the kitten stands on, and the middle of its movements */
+  const FULL = [848, 478], PART = [256, 22, 592, 456], FEET = 425, MID = 515, PIXEL = 3, ASIDE = 80; /* ASIDE: on wide screens the kitten stands this much further right than in the video, to leave room for the heading. In pixels of the original video, whatever size the files have: the picture, the part of it on the sheet, the line the kitten stands on, and the middle of its movements */
   const VS = `#version 300 es
   void main(){ gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.); }`;
   const FS = () => `#version 300 es
@@ -50,7 +50,7 @@
     function layout() {
       const H = hero.getBoundingClientRect(), w = Math.round(H.width), h = Math.round(H.height), dpr = Math.min(devicePixelRatio || 1, 2) * q, cw = Math.round(w * dpr), ch = Math.round(h * dpr);
       if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
-      const small = w <= 820, k = small ? w / (w < 600 ? 460 : 640) : Math.min(h / FULL[1], w / FULL[0]), x = small ? w / 2 - MID * k : (w - FULL[0] * k) / 2, y = h - FULL[1] * k;
+      const small = w <= 820, k = small ? w / (w < 600 ? 460 : 640) : Math.min(h / FULL[1], w / FULL[0]), x = small ? w / 2 - MID * k : (w - FULL[0] * k) / 2 + ASIDE * k, y = h - FULL[1] * k;
       const snap = (v) => Math.round(v * dpr) / dpr; /* every block covers the same whole number of screen pixels */
       V = { w, h, dpr, k, cell: Math.max(2, Math.round(PIXEL * k * dpr)) / (k * dpr), x: snap(x), y: snap(y), spot: [x + 552 * k, y + FEET * k, 410 * k], top: small ? room().top - H.top : -40, pitch: small ? 7 : Math.min(10, Math.max(7.5, h / 100)) };
     }
@@ -67,9 +67,9 @@
     const film = (name, loop) => { const v = document.createElement('video'); Object.assign(v, { muted: true, defaultMuted: true, playsInline: true, loop, preload: 'auto', src: art + name, tabIndex: -1, className: 'film' }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.disableRemotePlayback = true; hero.append(v);
       if (v.requestVideoFrameCallback) { const next = () => { if (clip === v) fresh = true; v.requestVideoFrameCallback(next); }; v.requestVideoFrameCallback(next); } return v; };
     /* A picture of the kitten sitting: for people who ask for less motion, and where the clip cannot play */
-    function rest() { if (failed) return; failed = true; const img = new Image(); img.onload = () => { if (!clip || !still && clip.paused) { show(img); draw(); } }; img.src = art + 'kitten-still.webp?v=5'; }
+    function rest() { if (failed) return; failed = true; const img = new Image(); img.onload = () => { if (!clip || !still && clip.paused) { show(img); draw(); } }; img.src = art + 'kitten-still.webp?v=10'; }
     const play = () => { if (!clip || !visible || document.hidden || !clip.paused) return; const r = clip.play(); if (r) r.catch((e) => { if (e.name === 'NotAllowedError') { rest(); addEventListener('pointerdown', () => { failed = false; play(); }, { once: true }); } }); };
-    if (!still) { clip = film(`kitten-play${Math.min(innerWidth, screen.width) <= 820 ? '-small' : ''}.mp4?v=5`, true); clip.addEventListener('error', rest); } /* phones get a smaller file */
+    if (!still) { clip = film(`kitten-play${Math.min(innerWidth, screen.width) <= 820 ? '-small' : ''}.mp4?v=10`, true); clip.addEventListener('error', rest); } /* phones get a smaller file */
 
     /* ---------- Drawing ---------- */
     let last = 0, drawn = 0, seenAt = -1, slow = 0, count = 0;
