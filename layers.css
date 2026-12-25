@@ -1,5 +1,5 @@
 /* Layered scrolling (layers.js). Page 1 stays in place for a moment (--hold-1) while its layers move at their own speeds; page 2 has had such a stretch before (astronaut.css).
-   Pages 3 and 4 simply scroll */
+   Page 3 has its own (world.css); page 4 simply scrolls */
 .layered { scroll-behavior: auto; --hold-1: 15vh; --hold-1: 15svh; }
 .layered .hero-hold::after { content: ""; display: block; height: var(--hold-1); }
 .layered .hero { position: sticky; top: var(--pin, 0px); }

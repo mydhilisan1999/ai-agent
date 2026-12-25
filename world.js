@@ -1,34 +1,41 @@
 /* Page 3: calls from anywhere. White particles fly in from the space around and form the globe; then its network lights up and the words, the two
-   country tickers and the two features follow. The entrance plays once, by itself, when the page comes into view (about six seconds), and never holds the scroll.
-   GSAP runs the one timeline; WebGL 2 draws the particles. */
+   country tickers and the two features follow. The visitor's scroll drives it in steps: each scroll plays one part to its end, and after the third it is ordinary scrolling. Going up leaves it as it is and is plain scrolling.
+   GSAP plays the one timeline; WebGL 2 draws the particles. */
 (() => {
-  const $ = (s) => document.querySelector(s), page = $('#world'), stage = $('.world-stage'), canvas = stage.querySelector('canvas'), { gsap } = window;
+  const $ = (s) => document.querySelector(s), page = $('.world'), stage = $('.world-stage'), canvas = stage.querySelector('canvas'), { gsap } = window;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !gsap, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, RAD = Math.PI / 180;
 
-  /* ---------- Countries: name, calling code, latitude, longitude, flag: rectangles "shade x y w h" on 12 x 8 pixels ---------- */
+  /* ---------- Flags in their national colours, drawn on 24 x 16 ---------- */
+  const R = (x, y, w, h, c) => `<path fill="${c}" d="M${x} ${y}h${w}v${h}h${-w}z"/>`, P = (d, c) => `<path fill="${c}" d="${d}"/>`, O = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+  const bands = (...c) => c.map((k, i) => R(0, (16 / c.length) * i, 24, 16 / c.length, k)).join(''), cols = (...c) => c.map((k, i) => R((24 / c.length) * i, 0, 24 / c.length, 16, k)).join('');
+  const star = (x, y, r, c, n = 5, inner = 0.4, turn = 0) => P('M' + Array.from({ length: n * 2 }, (_, i) => { const a = (i * Math.PI) / n - Math.PI / 2 + turn, q = i % 2 ? r * inner : r; return (x + q * Math.cos(a)).toFixed(2) + ' ' + (y + q * Math.sin(a)).toFixed(2); }).join('L') + 'z', c);
+  const teeth = (x, deep, n, c) => P(`M0 0H${x}` + Array.from({ length: n }, (_, i) => `L${x + deep} ${((i + 0.5) * 16) / n}L${x} ${((i + 1) * 16) / n}`).join('') + 'H0z', c);
+  const JACK = R(0, 0, 24, 16, '#012169') + '<path d="M0 0l24 16M24 0L0 16" stroke="#fff" stroke-width="3.2"/><path d="M0 0l24 16M24 0L0 16" stroke="#c8102e" stroke-width="1.3"/><path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="5.4"/><path d="M12 0v16M0 8h24" stroke="#c8102e" stroke-width="3.2"/>';
+  const W = '#fff', K = '#000';
+  /* ---------- Countries: name, calling code, latitude, longitude, flag ---------- */
   const ALL = {
-    in: ['India', '+91', 20, 78, 'm0 0 12 3,w0 3 12 2,d0 5 12 3,k5 3 2 2'],
-    us: ['USA', '+1', 39, -98, 'm0 0 12 1,w0 1 12 1,m0 2 12 1,w0 3 12 1,m0 4 12 1,w0 5 12 1,m0 6 12 1,w0 7 12 1,k0 0 5 4,w1 1 1 1,w3 1 1 1,w2 2 1 1'],
-    gb: ['UK', '+44', 53, -1.5, 'k0 0 12 8,w0 0 2 1,w10 0 2 1,w0 7 2 1,w10 7 2 1,w2 1 2 1,w8 1 2 1,w2 6 2 1,w8 6 2 1,w4 0 4 8,w0 2 12 4,m5 0 2 8,m0 3 12 2'],
-    ae: ['UAE', '+971', 24.3, 54.4, 'm0 0 12 3,w0 3 12 2,k0 5 12 3,d0 0 3 8'],
-    de: ['Germany', '+49', 51, 10, 'k0 0 12 3,m0 3 12 2,l0 5 12 3'],
-    fr: ['France', '+33', 47, 2, 'k0 0 4 8,w4 0 4 8,m8 0 4 8'],
-    jp: ['Japan', '+81', 36, 138, 'w0 0 12 8,k5 2 2 4,k4 3 4 2'],
-    sg: ['Singapore', '+65', 1.3, 103.8, 'm0 0 12 4,w0 4 12 4,w1 1 1 2,w3 1 1 1,w4 2 1 1'],
-    au: ['Australia', '+61', -25, 134, 'd0 0 12 8,w0 0 6 1,w0 2 6 1,w2 0 1 4,w3 5 1 1,w9 1 1 1,w8 3 1 1,w10 3 1 1,w9 6 1 1'],
-    ca: ['Canada', '+1', 56, -106, 'd0 0 3 8,w3 0 6 8,d9 0 3 8,k5 2 2 3,k4 3 4 1'],
-    es: ['Spain', '+34', 40, -4, 'd0 0 12 2,l0 2 12 4,d0 6 12 2,d3 3 2 2'],
-    qa: ['Qatar', '+974', 25.3, 51.2, 'd0 0 12 8,w0 0 3 8,w3 0 1 1,w3 2 1 1,w3 4 1 1,w3 6 1 1'],
-    my: ['Malaysia', '+60', 4, 102, 'm0 0 12 1,w0 1 12 1,m0 2 12 1,w0 3 12 1,m0 4 12 1,w0 5 12 1,m0 6 12 1,w0 7 12 1,k0 0 6 5,l1 1 1 3,l2 1 1 1,l2 3 1 1,l4 2 1 1'],
-    tr: ['Türkiye', '+90', 39, 35, 'd0 0 12 8,w2 3 1 2,w3 2 2 1,w3 5 2 1,w6 3 1 2,w7 3 1 1'],
-    kw: ['Kuwait', '+965', 29.3, 47.7, 'd0 0 12 3,w0 3 12 2,m0 5 12 3,k0 0 2 8,k2 2 1 4'],
-    id: ['Indonesia', '+62', -2, 114, 'm0 0 12 4,w0 4 12 4'],
-    om: ['Oman', '+968', 21, 57, 'w0 0 12 3,m0 3 12 2,d0 5 12 3,m0 0 3 8,w1 1 1 1'],
-    ph: ['Philippines', '+63', 13, 122, 'd0 0 12 4,m0 4 12 4,w0 0 1 8,w1 1 1 6,w2 2 1 4,w3 3 1 2,d1 3 1 1'],
-    bh: ['Bahrain', '+973', 26, 50.5, 'm0 0 12 8,w0 0 3 8,w3 0 1 1,w3 3 1 2,w3 7 1 1'],
+    in: ['India', '+91', 20, 78, bands('#ff9933', W, '#138808') + '<circle cx="12" cy="8" r="1.9" fill="none" stroke="#000080" stroke-width=".6"/><path d="M12 6.1v3.8M10.1 8h3.8M10.7 6.7l2.6 2.6M13.3 6.7l-2.6 2.6" stroke="#000080" stroke-width=".3"/>'],
+    us: ['USA', '+1', 39, -98, bands(...Array.from({ length: 13 }, (_, i) => (i % 2 ? W : '#b22234'))) + R(0, 0, 10.4, 8.6, '#3c3b6e') + [1.5, 3.35, 5.2, 7.05, 8.9].map((x) => [1.4, 4.3, 7.2].map((y) => O(x, y, 0.5, W)).join('')).join('') + [2.4, 4.3, 6.1, 8].map((x) => [2.85, 5.75].map((y) => O(x, y, 0.5, W)).join('')).join('')],
+    gb: ['UK', '+44', 53, -1.5, JACK],
+    ae: ['UAE', '+971', 24.3, 54.4, bands('#00732f', W, K) + R(0, 0, 6, 16, '#ff0000')],
+    de: ['Germany', '+49', 51, 10, bands(K, '#dd0000', '#ffce00')],
+    fr: ['France', '+33', 47, 2, cols('#0055a4', W, '#ef4135')],
+    jp: ['Japan', '+81', 36, 138, R(0, 0, 24, 16, W) + O(12, 8, 4.8, '#bc002d')],
+    sg: ['Singapore', '+65', 1.3, 103.8, bands('#ef3340', W) + O(4.8, 4, 2.9, W) + O(6, 4, 2.7, '#ef3340') + [[7.6, 2.3], [9.2, 3.5], [8.6, 5.4], [6.6, 5.4], [6, 3.5]].map(([x, y]) => star(x, y, 0.8, W)).join('')],
+    au: ['Australia', '+61', -25, 134, R(0, 0, 24, 16, '#00008b') + `<svg width="12" height="8" viewBox="0 0 24 16">${JACK}</svg>` + star(6, 12, 2.3, W, 7, 0.45) + star(18, 13.2, 1.3, W, 7, 0.45) + star(18, 2.8, 1.3, W, 7, 0.45) + star(15, 7.2, 1.3, W, 7, 0.45) + star(20.7, 6.2, 1.3, W, 7, 0.45) + star(19.3, 8.9, 0.7, W)],
+    ca: ['Canada', '+1', 56, -106, R(0, 0, 24, 16, W) + R(0, 0, 6, 16, '#d80621') + R(18, 0, 6, 16, '#d80621') + P('M12 2.6l1 1.9 1.4-.8-.6 3 1.5-1.4.3.9 1.8-.3-.7 1.7.9.5-2.9 2.4.3 1.1-2.8-.5.1 2.5h-.6l.1-2.5-2.8.5.3-1.1-2.9-2.4.9-.5-.7-1.7 1.8.3.3-.9 1.5 1.4-.6-3 1.4.8z', '#d80621')],
+    es: ['Spain', '+34', 40, -4, R(0, 0, 24, 16, '#aa151b') + R(0, 4, 24, 8, '#f1bf00') + P('M6 6.2h3.6v2.6a1.8 1.8 0 0 1-3.6 0z', '#aa151b') + R(6.3, 5, 3, 0.9, '#c8860a') + R(4.8, 6.2, 0.7, 4.2, '#d9d9d9') + R(10.1, 6.2, 0.7, 4.2, '#d9d9d9')],
+    qa: ['Qatar', '+974', 25.3, 51.2, R(0, 0, 24, 16, '#8a1538') + teeth(7, 2.6, 9, W)],
+    my: ['Malaysia', '+60', 4, 102, bands(...Array.from({ length: 14 }, (_, i) => (i % 2 ? W : '#cc0001'))) + R(0, 0, 12, 9.14, '#010066') + O(4.8, 4.6, 3.2, '#ffcc00') + O(6, 4.6, 2.8, '#010066') + star(8, 4.6, 2.3, '#ffcc00', 14, 0.5)],
+    tr: ['Türkiye', '+90', 39, 35, R(0, 0, 24, 16, '#e30a17') + O(8.5, 8, 4, W) + O(9.6, 8, 3.2, '#e30a17') + star(14.2, 8, 2.1, W, 5, 0.4, -Math.PI / 2)],
+    kw: ['Kuwait', '+965', 29.3, 47.7, bands('#007a3d', W, '#ce1126') + P('M0 0l6 5.33v5.34L0 16z', K)],
+    id: ['Indonesia', '+62', -2, 114, bands('#ce1126', W)],
+    om: ['Oman', '+968', 21, 57, bands(W, '#db161b', '#008000') + R(0, 0, 6, 16, '#db161b') + '<path d="M1.6 1.4l2.8 3M4.4 1.4l-2.8 3M3 1.1v2.6" stroke="#fff" stroke-width=".7"/>'],
+    ph: ['Philippines', '+63', 13, 122, bands('#0038a8', '#ce1126') + P('M0 0l13.2 8L0 16z', W) + star(4.5, 8, 2.8, '#fcd116', 8, 0.55) + star(1.3, 2.6, 0.9, '#fcd116') + star(1.3, 13.4, 0.9, '#fcd116') + star(11, 8, 0.9, '#fcd116')],
+    bh: ['Bahrain', '+973', 26, 50.5, R(0, 0, 24, 16, '#ce1126') + teeth(6, 3.6, 5, W)],
   };
-  const SHADE = { k: '#050505', d: '#3c3c3c', m: '#858585', l: '#c5c5c5', w: '#fff' }, ROWS = [['in', 'us', 'gb', 'ae', 'de', 'fr', 'jp', 'sg', 'au', 'ca'], ['es', 'qa', 'my', 'tr', 'kw', 'id', 'om', 'ph', 'bh']];
-  const flag = (s) => `<svg class="flag" viewBox="0 0 12 8" shape-rendering="crispEdges" aria-hidden="true">${s.split(',').map((r) => { const [x, y, w, h] = r.slice(1).split(' '); return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${SHADE[r[0]]}"/>`; }).join('')}</svg>`;
+  const ROWS = [['in', 'us', 'gb', 'ae', 'de', 'fr', 'jp', 'sg', 'au', 'ca'], ['es', 'qa', 'my', 'tr', 'kw', 'id', 'om', 'ph', 'bh']];
+  const flag = (s) => `<svg class="flag" viewBox="0 0 24 16" aria-hidden="true">${s}</svg>`;
   window.NomiFlags = { has: (id) => id in ALL, svg: (id) => flag(ALL[id][4]) }; /* also used by call.js */
   /* Four equal sets in a row; the row moves by exactly one set and starts again unnoticed. Three sets are wider than any screen, so there is never a gap */
   document.querySelectorAll('.belt').forEach((belt, n) => {
@@ -151,27 +158,105 @@
   }
   const wake = () => { if (!raf && on && !still && !flat && draw) { last = performance.now(); raf = requestAnimationFrame(tick); } };
 
-  /* ---------- The entrance ---------- */
-  const lines = page.querySelectorAll('.line > span'), rows = page.querySelectorAll('.strip'), parts = page.querySelectorAll('.feature');
-  let tl = null;
-  if (still || flat) { Object.assign(S, { form: 1, show: 1, hubs: 1, links: 1, live: still ? 0 : 1 }); page.classList.add('done'); }
-  else {
+  /* ---------- The entrance: three steps, one per scroll. 1: the page glides in and the globe forms. 2: the heading and its text. 3: the tickers and the two features. From the fourth scroll on it is ordinary scrolling ---------- */
+  const lines = page.querySelectorAll('.line > span'), rows = page.querySelectorAll('.strip'), parts = page.querySelectorAll('.feature'), hold = page.parentElement, next = $('.call'), scrolled = !still && !flat && !!window.ScrollTrigger;
+  const T = [0, 2.1, 3.1, 4.1]; /* seconds: where each step ends on the timeline */
+  let tl = null, ctx = null, run = null, glide = null, size = '', stay = 0, lift = 0, left = 0, step = 0, gone = false, share = 1, lastY = scrollY; /* step: how far the entrance has come; gone: the steps are over and the page scrolls as usual; share: how much of the hold is still there */
+  /* `lift`: how much of the page is above the screen while it is held; `left`: what is still below it then. The hold (stay, world.css) only catches a scroll that arrives with speed: nothing moves in it */
+  function direct() {
+    const H = innerHeight, top = (s) => { let y = 0; for (let e = $(s); e && e !== page; e = e.offsetParent) y += e.offsetTop; return y; };
+    stay = parseFloat(getComputedStyle(hold, '::after').flexBasis) || 0;
+    const y = G.y - G.up, over = Math.max(0, page.offsetHeight - H), head = Math.max(0, top('.world-label') - 16);
+    lift = Math.round(clamp(G.small ? Math.min(y + G.r + 16 - H, top('.world h2') - 16) : Math.min(y - H / 2, head), 0, over)); left = Math.min(over - lift, Math.max(0, top('.strips') - lift - 70));
+    hold.style.setProperty('--lift', -lift + 'px'); room();
     gsap.set('.world-label, .world .about', { opacity: 0, y: 18 }); gsap.set(lines, { yPercent: 112 }); gsap.set(rows, { opacity: 0, x: (i) => (i ? -140 : 140) }); gsap.set(parts, { opacity: 0, y: 34 });
-    tl = gsap.timeline({ paused: true, onComplete: () => { page.classList.add('done'); gsap.set([...lines, ...rows, ...parts, '.world-label', '.world .about'], { clearProps: 'transform,opacity' }); } })
-      .to(S, { show: 1, duration: 0.9, ease: 'none' }, 0)
-      .to(S, { form: 1, duration: 2.35, ease: 'none' }, 0.2)
-      .to(S, { hubs: 1, duration: 1.5, ease: 'none' }, 2.25)
-      .to(S, { links: 1, duration: 2.2, ease: 'sine.inOut' }, 2.45)
-      .to('.world-label', { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 2.75)
-      .to(lines, { yPercent: 0, duration: 1.05, stagger: 0.13, ease: 'power4.out' }, 2.8)
-      .to('.world .about', { opacity: 1, y: 0, duration: 1.1, ease: 'power2.out' }, 3.3)
-      .to(rows, { opacity: 1, x: 0, duration: 1.3, stagger: 0.1, ease: 'power3.out' }, 3.35)
-      .to(S, { live: 1, duration: 1.2, ease: 'none' }, 3.8)
-      .to(parts, { opacity: 1, y: 0, duration: 1.6, stagger: 0.24, ease: 'power2.out' }, 4.25);
+    tl = gsap.timeline({ defaults: { ease: 'none' }, paused: true });
+    const put = (what, to, a, b, ease = 'none', each = 0) => tl.to(what, { ...to, ease, stagger: each, duration: b - a - each * ((what.length || 1) - 1) }, a);
+    put(S, { show: 1 }, 0, 0.5); put(S, { form: 1 }, 0.1, 1.7); put(S, { hubs: 1 }, 1.3, 1.95); put(S, { links: 1 }, 1.3, 2.1, 'sine.inOut'); put(S, { live: 1 }, 1.8, 2.1);
+    put('.world-label', { opacity: 1, y: 0 }, T[1], T[1] + 0.4, 'power2.out'); put(lines, { yPercent: 0 }, T[1] + 0.05, T[2] - 0.1, 'power3.out', 0.09); put('.world .about', { opacity: 1, y: 0 }, T[1] + 0.45, T[2], 'power2.out');
+    put(rows, { opacity: 1, x: 0 }, T[2], T[3] - 0.15, 'power3.out', 0.1); put(parts, { opacity: 1, y: 0 }, T[2] + 0.3, T[3], 'power2.out'); /* both cards as one */
   }
-  /* It starts once a good part of the page is visible, and plays only once: whoever comes back finds the finished page */
+  const room = () => { hold.style.setProperty('--share', share); hold.style.setProperty('--ready', -lift + 'px'); };
+  const above = () => hold.getBoundingClientRect().top, busy = () => !!(glide || (run && run.isActive()));
+  const play = (n) => { step = n; if (run) run.kill(); run = gsap.to(tl, { time: T[n], duration: Math.max(0.01, T[n] - tl.time()), ease: 'none', onComplete: idle }); };
+  const closing = () => !!glide || (busy() && tl.time() < T[3] - 0.3); /* the third step, until all but its last moment is over */
+  const root = document.documentElement;
+  function stop() { if (!glide) return; glide.kill(); glide = null; root.style.overflowY = ''; }
+  function go(to, most = 1.1) { /* glide to a place on the page */
+    stop(); const o = { y: scrollY }, far = Math.abs(to - o.y); if (far < 1) return; if (hand()) root.style.overflowY = 'hidden'; /* takes the speed out of a flick */
+    glide = gsap.to(o, { y: to, duration: clamp(far / innerHeight * 1.1, 0.35, most), ease: 'power2.inOut', onUpdate: () => scrollTo({ top: o.y, behavior: 'instant' }), onComplete: () => { stop(); idle(); } });
+  }
+  const arrive = () => { go(scrollY + above() + lift); if (!step) play(1); };
+  /* The hold is taken out of the page, and the scroll position with it, so nothing moves on the screen; afterwards the page scrolls like any other */
+  function spend(back = 0, all = false) { /* back: how far the scroll has already gone up; all: also what has not been scrolled through */
+    if (!stay || !share) return; const d = clamp(-above() - lift + back, 0, stay * share); if (d < 1 && !all) return;
+    const y = scrollY; share = all ? 0 : Math.max(0, share - d / stay); if (share * stay < 1) share = 0; room(); if (d >= 1) { scrollTo({ top: y - d, behavior: 'instant' }); lastY = scrollY; }
+    const { core, getAll } = window.ScrollTrigger; if (core && core._scrollers) core._scrollers.cache++; /* or it would measure with the scroll position from before */
+    for (const t of getAll()) if (t.trigger === next) t.refresh();
+  }
+  /* What a movement downwards means here. True: it is ours, the page itself must not scroll. by: how far it would scroll; fresh: a new movement, not the rest of the last one */
+  function down(by, fresh) {
+    if (!tl || document.querySelector('dialog[open]')) return false; if (glide) return true;
+    const t = above(), H = innerHeight;
+    if (step < 3) {
+      if (t - by >= H || t < -(lift + stay * share) - 2) return false;
+      if (t > -lift + 2) { arrive(); return true; }
+      if (fresh && !busy()) { if (step === 2) { spend(0, true); go(scrollY + above() + lift + left, 0.9); } play(step + 1); }
+      return true;
+    }
+    /* Everything is there: the next new movement, and all after it, is ordinary scrolling. Only the rest of the third one is still caught */
+    if (gone || t > -lift + 2 || t < -lift - left - 2) return false; if (closing() || !fresh) return true;
+    gone = true; spend(0, true); return false;
+  }
+  let rest = 0, touch = null, let_go = -1e4; const hand = () => !!touch || performance.now() - let_go < 1500;
+  function idle() { clearTimeout(rest); rest = setTimeout(() => { if (touch || glide || !tl) return; const t = above(); if (step === 3 && !busy()) spend(0, true); else if (step < 3 && t < -lift - 1 && t >= -(lift + stay * share) - 2) scrollTo({ top: scrollY + t + lift, behavior: 'instant' }); }, 140); }
+  /* Scrolling that did not come through down(): a flick on a touch screen, a link, the scroll bar */
+  function follow(back = 0) {
+    if (glide || !tl || step === 3) return; const t = above();
+    if (hand()) { if (!touch && back <= 0 && t < innerHeight - 2) { if (t > -lift + 2 || t < -(lift + stay * share)) arrive(); else if (!step) play(1); } return; }
+    if (t < -(lift + stay * share) - 2) { if (run) run.kill(); step = 3; tl.time(T[3]); if (next.getBoundingClientRect().top <= 2) gone = true; idle(); }
+    else if (t <= innerHeight * 0.5 && !step) play(3); /* led here directly: everything, one after the other */
+  }
+  /* Another size: take it back and build it again, as far as it had come. (The address bar of a phone coming and going is not another size) */
+  function fit() {
+    const now = [innerWidth, page.offsetHeight, innerWidth <= 820 ? 0 : innerHeight].join(); if (!scrolled || !G || now === size) return; const again = !!size; size = now;
+    stop(); if (run) run.kill(); run = null; if (ctx) ctx.revert(); ctx = gsap.context(direct); tl.time(T[step]); if (again) window.ScrollTrigger.refresh();
+  }
+  if (scrolled) {
+    gsap.registerPlugin(window.ScrollTrigger); hold.classList.add('held'); const KEY = 'nomi-world';
+    addEventListener('scroll', () => { const y = scrollY, back = lastY - y; lastY = y; if (back > 0.5 && !glide) spend(back); follow(back); idle(); }, { passive: true });
+    /* Wheel and trackpad. A trackpad keeps sending for a while after the fingers have left it: that is still the same scroll. A new one follows a short silence, grows again, or is a wheel that keeps clicking */
+    let last = -1e4, size0 = 0, peak = 0, low = 0, ended = 0, leave = false; /* low: the smallest since the scroll began to fade; leave: a new one has begun after the third step did */
+    addEventListener('wheel', (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return; if (e.deltaY < 0) { stop(); last = -1e4; return; }
+      const now = performance.now(), d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1), gap = now - last; if (busy()) ended = now;
+      const click = d >= 80 && d === size0, grows = low > 0 && d > low * 1.7 + 4, fresh = gap > 160 || grows || (click && now - ended > (step === 3 ? 0 : 320)); last = now; size0 = d;
+      if (gap > 160 || grows) { peak = d; low = 0; } else { peak = Math.max(peak, d); if (low || d < peak * 0.6) low = low ? Math.min(low, d) : d; }
+      if (step < 3) leave = false; else if (gap > 160 || grows) leave = true;
+      if (down(d, fresh || leave)) e.preventDefault();
+    }, { passive: false });
+    addEventListener('keydown', (e) => {
+      const far = { ArrowDown: 40, PageDown: innerHeight * 0.9, ' ': innerHeight * 0.9 }[e.key], el = e.target; if (['ArrowUp', 'PageUp', 'Home'].includes(e.key)) stop();
+      if (!far || e.defaultPrevented || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || (el.closest && el.closest('input, textarea, select, [contenteditable]')) || (e.key === ' ' && el.closest && el.closest('a, button, summary'))) return;
+      if (down(far, !e.repeat)) e.preventDefault();
+    });
+    addEventListener('touchstart', (e) => { touch = e.touches.length === 1 ? { y: e.touches[0].clientY, last: e.touches[0].clientY, down: false, used: false } : null; }, { passive: true });
+    addEventListener('touchmove', (e) => {
+      if (!touch || e.touches.length > 1) return; const y = e.touches[0].clientY; if (y !== touch.last) touch.down = y < touch.last; const by = touch.y - y; touch.last = y; if (by <= 0 || !e.cancelable) return;
+      const t = above(); if (step < 3 && t > -lift + 2 && !glide) return; /* the page still follows the finger; it glides in when that lets go */
+      if (step === 3 && !touch.used && !closing()) { down(0, true); return; } const use = by > 24 && !touch.used && !busy(); if (down(0, use)) { e.preventDefault(); if (use) touch.used = true; }
+    }, { passive: false });
+    for (const k of ['touchend', 'touchcancel']) addEventListener(k, () => { const was = touch; touch = null; let_go = performance.now(); if (was && was.down && !was.used) follow(); idle(); }, { passive: true });
+    /* A reload puts the scroll back where it was, so the page has to be as long as it was. Back at the top it starts afresh */
+    try {
+      const way = performance.getEntriesByType('navigation')[0], was = JSON.parse(sessionStorage.getItem(KEY)); if (was && way && way.type !== 'navigate') { share = clamp(+was.share, 0, 1); step = clamp(was.step | 0, 0, 3); gone = !!was.gone; }
+      addEventListener('pagehide', () => sessionStorage.setItem(KEY, JSON.stringify({ share, step, gone })));
+    } catch (err) { /* no storage: it simply starts afresh */ }
+    addEventListener('load', () => setTimeout(() => { if (!tl) return; if (above() >= innerHeight) { if (step || share < 1) { step = 0; share = 1; gone = false; tl.time(0); room(); window.ScrollTrigger.refresh(); } } else follow(); }, 60));
+  }
+  else Object.assign(S, { form: 1, show: 1, hubs: 1, links: 1, live: still ? 0 : 1 }); /* the finished page at once */
   new IntersectionObserver(([e]) => { on = e.isIntersecting; page.classList.toggle('seen', on); wake(); }, { rootMargin: '-2px' }).observe(stage);
-  if (tl) new IntersectionObserver(([e], io) => { if (!e.isIntersecting) return; io.disconnect(); tl.play(); }, { rootMargin: small ? '0px 0px -62% 0px' : '0px 0px -45% 0px' }).observe(page);
-  document.addEventListener('visibilitychange', wake); new ResizeObserver(() => requestAnimationFrame(measure)).observe(page); measure(); if (document.fonts) document.fonts.ready.then(measure);
-  window.NomiWorld = { timeline: tl, get state() { return { ...S, yaw, G, flat, running: !!raf }; } };
+  let later = 0; const resized = () => { measure(); clearTimeout(later); later = setTimeout(() => { measure(); fit(); }, 120); };
+  document.addEventListener('visibilitychange', wake); measure(); fit(); new ResizeObserver(() => requestAnimationFrame(resized)).observe(page); addEventListener('resize', resized); if (document.fonts) document.fonts.ready.then(resized);
+  window.NomiWorld = { get timeline() { return tl; }, get step() { return step; }, get busy() { return !!busy(); }, get share() { return share; }, get state() { return { ...S, yaw, G, lift, left, flat, running: !!raf }; } };
 })();

@@ -1,0 +1,26 @@
+/* The foot of the site: BeanOrbit, who make Nomi. Black like pages 2 and 3, in their lettering */
+.dusk { position: absolute; left: 0; right: 0; bottom: -1px; height: 13vh; z-index: -1; pointer-events: none; background: linear-gradient(transparent, rgb(0 0 0 / .05) 14%, rgb(0 0 0 / .2) 32%, rgb(0 0 0 / .46) 52%, rgb(0 0 0 / .76) 72%, rgb(0 0 0 / .95) 90%, #000); }
+.foot { position: relative; margin-top: -2px; background: #000; color: #c5c5c5; padding: clamp(40px, 6vh, 68px) clamp(20px, 4vw, 76px) 22px; font-size: 15px; line-height: 1.6; }
+.foot-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, .9fr) minmax(0, .8fr) minmax(0, 1.5fr); gap: 36px clamp(24px, 4vw, 72px); }
+.foot-logo { display: inline-block; margin: -12px 0 0 -7px; }
+.foot-logo img { display: block; width: 168px; height: auto; }
+.foot-grid p { max-width: 38ch; margin-top: 14px; text-wrap: pretty; }
+.foot h2 { --px: 14px; color: #fff; margin: 0 0 14px; }
+.foot address { font-style: normal; max-width: 36ch; margin-bottom: 8px; text-wrap: pretty; }
+.foot a { color: inherit; text-decoration: none; transition: color .2s; }
+.foot li > a, .foot-reach a { display: inline-block; padding: 4px 0; }
+.foot a[href]:hover { color: #fff; text-decoration: underline; text-decoration-thickness: 1px; }
+.foot-reach a { display: table; }
+.foot-end { display: flex; align-items: center; justify-content: space-between; gap: 12px 32px; margin-top: clamp(26px, 4vh, 42px); padding-top: 18px; border-top: 1px solid rgb(197 197 197 / .24); font-size: 14px; }
+.foot-legal { margin-left: auto; }
+.foot .foot-up { display: inline-flex; align-items: center; gap: 14px; text-transform: uppercase; }
+.foot .foot-up:hover { text-decoration: none; }
+.foot-up span { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgb(197 197 197 / .4); border-radius: 50%; background: linear-gradient(#1b1b1b, #050505); transition: border-color .2s; }
+.foot-up:hover span { border-color: #fff; }
+.foot-up svg { height: 12px; fill: #fff; transform: rotate(-90deg); }
+@media (max-width: 1000px) { .foot-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) {
+  .foot-brand, .foot-office { grid-column: 1 / -1; }
+  .foot-end { flex-wrap: wrap; } .foot-legal { margin-left: 0; }
+  .foot-up { order: -1; width: 100%; justify-content: space-between; }
+}

@@ -20,7 +20,6 @@ button { cursor: pointer; }
 
 section { position: relative; overflow: hidden; }
 canvas { display: block; width: 100%; height: 100%; }
-.still-cat { position: absolute; left: 50%; bottom: 70px; width: min(80vw, 460px); transform: translateX(-50%); }
 
 /* Pixel lettering: main.js swaps the text for SVG built on a 10-row grid */
 [data-pixel] { font-weight: 500; font-size: 48px; line-height: 1.1; text-transform: uppercase; }
@@ -57,7 +56,7 @@ h1 { position: relative; }
 
 /* 1. Hero */
 .hero, .top { --pad: clamp(20px, 3.25vw, 64px); }
-.hero { height: 100svh; min-height: 620px; }
+.hero { height: 100svh; min-height: 620px; background: #d1d1d3; } /* the grey of the video's wall, until hero.js has drawn it */
 .hero-copy { position: relative; z-index: 1; height: 100%; width: min(46%, 760px); padding: 10.6vh 0 0 var(--pad); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; pointer-events: none; }
 .hero-copy > * { pointer-events: auto; }
 .lede { max-width: min(25em, 100%); text-wrap: pretty; }
@@ -72,36 +71,17 @@ h1 { position: relative; }
 
 .facts svg { width: 1.3em; height: 1.2em; margin-right: .5em; vertical-align: -.22em; }
 
-/* The cloud keeps its place from the design: 810 x 516 px on a 1672 x 941 px page */
+/* The cat keeps its place from the design: 810 x 516 px on a 1672 x 941 px page */
 .hero { --u: min(100svh / 941, 100vw / 1672); }
 .sit { position: absolute; right: calc(40 * var(--u)); bottom: calc(103 * var(--u)); width: calc(810 * var(--u)); }
 #sit { aspect-ratio: 810 / 516; }
 #sit img { position: absolute; left: 0; bottom: 0; width: 100%; }
-#sit img, .still-cat { -webkit-mask: radial-gradient(closest-side, #000 88%, transparent) center / 108% 118% no-repeat; mask: radial-gradient(closest-side, #000 88%, transparent) center / 108% 118% no-repeat; }
-/* The 3D cat and its wall fill the hero behind everything else; #sit marks where the cat sits */
+/* The kitten and its wall fill the hero behind everything else (hero.js); #sit marks where it sits. The clips themselves are never seen: the canvas draws them */
+.film { position: absolute; right: 0; bottom: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
 #nomi { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 #nomi.ready { opacity: 1; }
-.zeds { transition: opacity .15s steps(3); }
-.awake .zeds { opacity: 0; }
-.zeds svg { position: absolute; width: max(14px, calc(var(--w) * var(--u))); fill: #141414; animation: doze 3.6s steps(6) infinite; }
-.zeds svg:nth-child(2) { animation-delay: .5s; }
-.zeds svg:nth-child(3) { animation-delay: 1s; }
-@keyframes doze { 0%, 100% { transform: none; } 50% { transform: translate(6px, -8px); } }
 .bubble { transition: opacity .15s steps(3); }
 .bubble.hush { opacity: 0; visibility: hidden; }
-/* Stars to catch. nomi3d.js moves them with the 3D scene; the button is bigger than the drawing, for thumbs */
-#stars { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-.catch { position: absolute; left: -28px; top: -28px; width: 56px; height: 56px; padding: 9px; border: 0; background: none; pointer-events: auto; will-change: transform; }
-.catch svg { display: block; width: 100%; height: 100%; fill: #fff; stroke: var(--ink); stroke-width: 1.7; paint-order: stroke; overflow: visible; animation: glint 1.4s steps(4) infinite alternate; }
-.catch:hover svg { transform: scale(1.2); animation: none; }
-@keyframes glint { from { transform: scale(.78); } to { transform: none; } }
-.busy .catch { cursor: default; }
-.tally { padding: 2px 10px; background: var(--paper); position: absolute; z-index: 1; right: calc(40 * var(--u) + 405 * var(--u)); bottom: calc(34 * var(--u)); transform: translateX(50%); font-size: clamp(14px, min(1.1vw, 2vh), 20px); white-space: nowrap; }
-.tally svg { width: 1.2em; height: 1.2em; margin-right: .5em; vertical-align: -.25em; }
-.tally b { font-weight: 600; }
-.tally.pop svg { animation: pop .5s steps(5); }
-@keyframes pop { 40% { transform: scale(1.7) rotate(90deg); } }
-
 .bubble { position: absolute; left: 0; top: 0; z-index: 3; padding: 16px 62px 16px 24px; font-size: clamp(14px, min(1.05vw, 1.9vh), 18px); }
 .bubble p { width: max-content; max-width: 25ch; min-height: 1.5em; }
 .bubble .rest { visibility: hidden; }
@@ -114,8 +94,6 @@ form { display: grid; grid-template-columns: minmax(0, 1fr) auto; margin-top: 24
 form input { min-width: 0; background: #fff; border: 2px solid var(--ink); border-right: 0; border-radius: 0; padding: 12px 14px; }
 form input::placeholder { color: #6a6a6a; opacity: 1; }
 form .btn { border-radius: 0; }
-footer { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); bottom: 20px; display: flex; justify-content: space-between; }
-footer > * { background: var(--paper); padding: 4px 8px; }
 
 @media (max-width: 820px) {
   .top { justify-content: center; padding: 14px 8px; }
@@ -133,10 +111,8 @@ footer > * { background: var(--paper); padding: 4px 8px; }
   .facts svg { width: 18px; height: 17px; margin-right: 6px; }
   .facts li + li::before { margin: 0 8px; }
   .bubble { font-size: 14px; padding: 12px 56px 12px 18px; }
-  .tally { right: 50%; bottom: 14px; font-size: 14px; }
 
 
-  footer { left: 0; right: 0; bottom: 0; padding: 10px calc(var(--pad) - 8px); background: var(--paper); border-top: 2px solid var(--ink); }
 }
 @media (min-width: 600px) and (max-width: 820px) { /* portrait tablets: a smaller cat, so all of it fits on the first screen */
   .hero { --u: calc(100vw / 1150); }
@@ -145,6 +121,6 @@ footer > * { background: var(--paper); padding: 4px 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .bubble i, .zeds svg, .catch svg, .tally svg { animation: none !important; }
+  .bubble i { animation: none !important; }
   * { transition: none !important; }
 }

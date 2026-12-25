@@ -1,4 +1,8 @@
-/* Page 3: calls from anywhere. Strictly black, greys and white; world.js draws the particle globe and runs the entrance */
+/* Page 3: calls from anywhere. Strictly black, greys and white; world.js draws the particle globe and ties the entrance to the scroll */
+/* The entrance goes in steps, one per scroll (world.js), and the page stays in place meanwhile. This much room below it catches a scroll that arrives with speed; it is taken away (--share) once everything is there. --lift: how far the page has gone up when it stops; --ready: where a link to it lands */
+.world-hold.held { --hold-3: 100vh; --hold-3: 100svh; scroll-margin-top: var(--ready, 0px); }
+.world-hold.held::after { content: ""; display: block; height: calc(var(--hold-3) * var(--share, 1)); flex-basis: var(--hold-3); }
+.world-hold.held > .world { position: sticky; top: var(--lift, 0px); }
 .world { overflow: visible; --up: clamp(150px, 30vh, 320px); --down: clamp(120px, 24vh, 250px); --black: #000; --deep: #050505; --coal: #111; --dark: #1b1b1b; --mid: #858585; --silver: #c5c5c5; --edge: clamp(20px, 4vw, 76px); height: 100svh; min-height: 780px; background: var(--black); color: #fff; }
 /* One drawing for the whole scene: it reaches up over the end of page 2 and down over the beginning of page 4, behind their words, controls and glass */
 .world-stage { position: absolute; inset: calc(-1 * var(--up)) 0 calc(-1 * var(--down)); pointer-events: none; }

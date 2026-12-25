@@ -1,8 +1,8 @@
 /* The scanline background shared by every page. One line function, many compositions.
    A composition says how dense the lines are at each point (m, 0 to 1) and how the rows bend; the function here does the rest:
    dense areas become long solid lines, thin areas break into short dashes, a few groups of rows drift, dashes slowly
-   change length, and now and then one small band slips sideways. Used by nomi3d.js (first page),
-   kitten.js (the call) and, drawn with a 2D canvas, for small areas. */
+   change length, and now and then one small band slips sideways. Used by hero.js (first page),
+   wall.js (the call) and, drawn with a 2D canvas, for small areas. */
 (function () {
   'use strict';
   /* x: along the line, y: across it, both in CSS pixels. g: how squeezed the rows are (1 = not at all). P: row height. d: screen pixels per CSS pixel */

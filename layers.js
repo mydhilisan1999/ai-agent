@@ -36,7 +36,7 @@
       const leave = (s, y, a, b) => p.tl.to(s, { y: -far * y, duration: b - a, ease: 'power1.in' }, a).to(s, { opacity: 0, duration: (b - a) * 0.6 }, a + (b - a) * 0.3);
       leave('.dir-head', 0.24, free - H * 0.1, free + H * 0.5); leave('.dir-range', 0.12, free - H * 0.06, free + H * 0.4); leave('.dir-card', 0.12, low + H * 0.12, low + H * 0.72); /* low: on a short screen the panel is only reached by scrolling on */
     }
-    /* 3. Has its own entrance (world.js) and simply scrolls */
+    /* 3. Has its own timeline and its own hold (world.js) */
     { /* 4. The black of page 3 melts away over the light page of the call, which has its own entrance (call.js); its lines slide in with the scroll like on the other pages */
       page('.call', 'top bottom', 'clamp(top top)').put('.call > .veil', { scaleY: 1 }, { scaleY: 0 }, H * 0.1, H * 0.92, 'power1.inOut').put(deep.call, { wall: -far * 0.34 }, { wall: 0 }, 0, H);
     }
