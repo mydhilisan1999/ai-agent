@@ -67,7 +67,7 @@ h1 svg:nth-child(2) { transform: scaleX(.946); }
 .film { position: absolute; right: 0; bottom: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
 #nomi { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 #nomi.ready { opacity: 1; }
-.kitten { position: absolute; left: calc(50vw - 168 * var(--v)); bottom: 0; width: calc(592 * var(--v)); } /* browsers without WebGL 2 */
+.kitten { position: absolute; left: calc(50vw - 168 * var(--v)); bottom: 0; width: calc(592 * var(--v)); image-rendering: pixelated; } /* browsers without WebGL 2 */
 
 form { display: grid; grid-template-columns: minmax(0, 1fr) auto; margin-top: 24px; width: min(100%, 480px); }
 form input { min-width: 0; background: #fff; border: 2px solid var(--ink); border-right: 0; border-radius: 0; padding: 12px 14px; }

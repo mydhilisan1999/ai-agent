@@ -60,7 +60,7 @@ function room() {
 let nomi = null;
 try { nomi = window.NomiHero.create({ canvas: $('#nomi'), hero, still, room }); } catch (err) { console.error(err); }
 if (!nomi) { /* no WebGL 2 in this browser: show the still picture instead */
-  $('#nomi').remove(); const img = new Image(); img.src = 'art/kitten.webp'; img.alt = ''; img.className = 'kitten'; hero.append(img);
+  $('#nomi').remove(); const img = new Image(); img.src = 'art/kitten.webp?v=5'; img.alt = ''; img.className = 'kitten'; hero.append(img);
 }
 
   /* ---------- Scenes ---------- */
