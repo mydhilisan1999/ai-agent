@@ -1,6 +1,13 @@
 /* The foot of the site: BeanOrbit, who make Nomi. Black like pages 2 and 3, in their lettering */
-.dusk { position: absolute; left: 0; right: 0; bottom: -1px; height: 13vh; z-index: -1; pointer-events: none; background: linear-gradient(transparent, rgb(0 0 0 / .05) 14%, rgb(0 0 0 / .2) 32%, rgb(0 0 0 / .46) 52%, rgb(0 0 0 / .76) 72%, rgb(0 0 0 / .95) 90%, #000); }
-.foot { position: relative; margin-top: -2px; background: #000; color: #c5c5c5; padding: clamp(40px, 6vh, 68px) clamp(20px, 4vw, 76px) 22px; font-size: 15px; line-height: 1.6; }
+/* It begins with a clean edge, and a white cat looks over the middle of it */
+.foot-cat { position: absolute; left: 50%; bottom: 100%; width: clamp(170px, 17vw, 300px); height: auto; margin-bottom: -1px; transform: translateX(-50%); pointer-events: none; }
+.foot-cat img { display: block; width: 100%; height: auto; }
+/* An eye is the window its pupil moves in (foot.js). The numbers are places in the 900 x 576 px picture */
+.foot-eye { position: absolute; left: 28.78%; top: 57.99%; width: 12.67%; height: 18.75%; overflow: hidden; border-radius: 50%; }
+.foot-eye i { position: absolute; left: 8.77%; top: 1.85%; width: 87.72%; height: 92.59%; background: url(art/pupils.webp) 0 0 / 200% 100% no-repeat; }
+.foot-eye + .foot-eye { left: 58.44%; width: 12.44%; }
+.foot-eye + .foot-eye i { left: 3.57%; width: 89.29%; background-position: 100% 0; }
+.foot { position: relative; background: #000; color: #c5c5c5; padding: clamp(40px, 6vh, 68px) clamp(20px, 4vw, 76px) 22px; font-size: 15px; line-height: 1.6; }
 .foot-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, .9fr) minmax(0, .8fr) minmax(0, 1.5fr); gap: 36px clamp(24px, 4vw, 72px); }
 .foot-logo { display: inline-block; margin: -12px 0 0 -7px; }
 .foot-logo img { display: block; width: 168px; height: auto; }

@@ -7,7 +7,7 @@
 .dir-head { position: absolute; z-index: 1; left: 0; right: 0; top: calc(46 * var(--u)); text-align: center; pointer-events: none; font-size: clamp(14px, calc(18.5 * var(--u)), 22px); color: #c4c4c4; }
 .dir-label, .dir-range { color: var(--dim); font-size: clamp(12px, calc(14.5 * var(--u)), 16px); text-transform: uppercase; }
 .dir-head h2 { --px: clamp(36px, calc(66 * var(--u)), 84px); display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--px) * .22) calc(var(--px) * .62); margin: 0 0 calc(24 * var(--u)); color: #f2f2f2; }
-.directory h2 svg + svg:not(.paw) { margin-top: 0; }
+.directory h2 svg + svg { margin-top: 0; }
 .dir-label { position: absolute; left: var(--edge); top: 0; }
 .dir-range { position: absolute; right: var(--edge); top: calc(46 * var(--u)); }
 

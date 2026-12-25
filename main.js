@@ -40,44 +40,7 @@
     el.innerHTML = el.dataset.pixel.split('|').map((t) => pixels(t)).join('');
   });
 
-document.querySelector('h1').insertAdjacentHTML('beforeend', `<svg class="paw" viewBox="0 0 16 13" aria-hidden="true"><path d="${[[0, 4], [4, 0], [9, 0], [13, 4]].map(([x, y]) => `M${x + 1} ${y}h1v1h1v2h-1v1h-1v-1h-1v-2h1z`).join('')}M5 7h6v1h1v1h1v3h-1v1H4v-1H3V9h1V8h1z"/></svg>`);
-
-/* ---------- Speech bubble ---------- */
-  const bubble = $('#bubble'), words = bubble.querySelector('span'), rest = bubble.querySelector('.rest');
-
-  const thoughts = ['Hmm. Two meetings at 3pm...', 'Ana can do Thursday. So can you.', 'Moved it. Told Ana. Purr!'];
-  const quips = ['You have 12 things to do. I have 12 hours of sleep to catch up on.', 'Checking your inbox... reluctantly.', "I organized your tasks. You're welcome.", 'Can we take a break now?', 'I was sleeping. Was this urgent?'];
-  let typeTimer, showTimer, thinking = false, lastQuip = -1;
-  /* Sits beside Nomi's head, inside the free part of the hero, with its tail pointing at the head */
-  function placeBubble() {
-    const H = hero.getBoundingClientRect(), r = room(), [hx, hy] = nomi ? nomi.mouth : [H.width * 0.7, H.height * 0.5];
-    const w = bubble.offsetWidth, h = bubble.offsetHeight, least = r.left - H.left, x = clamp(hx - w * 0.6, least, Math.max(least, H.width - w - 12));
-    const under = x + w > r.nav.left - H.left - 8 ? Math.max(r.top, r.nav.bottom + 10) : r.top;
-    bubble.style.left = x + 'px'; bubble.style.top = Math.max(under - H.top, hy - h - 30) + 'px';
-    bubble.querySelector('.tail').style.left = clamp(hx - x - 6, 24, w - 60) + 'px';
-  }
-  function say(text, then, hold) {
-    clearTimeout(typeTimer); clearTimeout(showTimer);
-    let i = still ? text.length : 0; words.textContent = ''; rest.textContent = text; $('#said').textContent = text; placeBubble(); bubble.classList.remove('hush');
-    (function step() {
-      words.textContent = text.slice(0, i); rest.textContent = text.slice(i);
-      if (i++ < text.length) typeTimer = setTimeout(step, 34);
-      else typeTimer = setTimeout(then, hold);
-    })();
-  }
-  const hush = () => { clearTimeout(typeTimer); clearTimeout(showTimer); thinking = false; bubble.classList.add('hush'); };
-  /* Clicking Nomi: it speaks. Never the same line twice in a row */
-  function chat() {
-    clearTimeout(typeTimer); clearTimeout(showTimer); thinking = false;
-    let n; do n = Math.floor(Math.random() * quips.length); while (n === lastQuip); lastQuip = n; say(quips[n], hush, 3600);
-  }
-  $('#think').addEventListener('click', () => {
-    hush(); thinking = true; let i = 0;
-    showTimer = setTimeout(function next() { i < thoughts.length ? say(thoughts[i++], next, 1500) : hush(); }, still ? 0 : 250);
-    if (innerWidth <= 820) $('#sit').scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
-  });
-
-/* ---------- Nomi on page 1: the kitten and the wall live in hero.js ---------- */
+/* ---------- Nomi on page 1: the kitten, its room and the lines live in hero.js ---------- */
 const small = () => innerWidth <= 820;
 const pitch = () => (small() ? 6 : 8);
 
@@ -95,14 +58,10 @@ function room() {
   };
 }
 let nomi = null;
-try { nomi = window.NomiHero.create({ canvas: $('#nomi'), hero, box: $('#sit'), still, room }); } catch (err) { console.error(err); }
+try { nomi = window.NomiHero.create({ canvas: $('#nomi'), hero, still, room }); } catch (err) { console.error(err); }
 if (!nomi) { /* no WebGL 2 in this browser: show the still picture instead */
-  $('#nomi').remove(); const img = new Image(); img.src = 'art/kitten.webp'; img.alt = ''; $('#sit').append(img);
+  $('#nomi').remove(); const img = new Image(); img.src = 'art/kitten.webp'; img.alt = ''; img.className = 'kitten'; hero.append(img);
 }
-const onNomi = (e) => nomi && !e.target.closest('a, button, .hero-copy > *, .bubble') && nomi.hit(e.clientX, e.clientY);
-hero.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') hero.style.cursor = onNomi(e) ? 'pointer' : ''; }, { passive: true });
-hero.addEventListener('click', (e) => { if (onNomi(e)) chat(); });
-addEventListener('resize', () => bubble.classList.contains('hush') || placeBubble());
 
   /* ---------- Scenes ---------- */
   const views = [...document.querySelectorAll('canvas[data-view]')].map((el) => ({ el, name: el.dataset.view, on: false }));
