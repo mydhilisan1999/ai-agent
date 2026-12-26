@@ -22,12 +22,15 @@
   const VS = `#version 300 es
   out vec2 vP; void main(){ vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1); vP=c*vec2(${PIC}); gl_Position=vec4(c.x*2.-1.,1.-c.y*2.,0.,1.); }`;
   const FS = `#version 300 es
-  precision highp float; precision highp sampler2DArray; in vec2 vP; out vec4 o; uniform sampler2D uPic; uniform sampler2DArray uMove; uniform float uPair,uNext,uK,uFar;
+  precision highp float; precision highp sampler2DArray; in vec2 vP; out vec4 o; uniform sampler2D uPic; uniform sampler2DArray uMove; uniform float uPair,uNext,uK,uFar; uniform vec4 uBall[10];
   vec4 raw(vec2 p,float n){ vec2 s=vec2(${PIC}); vec2 q=clamp(p,vec2(.5),s-.5); return texture(uPic,(q/s+vec2(mod(n,${COLS}.),floor(n/${COLS}.)))/vec2(${COLS}.,${ROWS}.))*step(-.5,p.x)*step(p.x,s.x+.5)*step(-.5,p.y)*step(p.y,s.y+.5); }
   /* shown larger than it was drawn, so the detail is lifted a little */
   vec4 pic(vec2 p,float n){ vec4 c=raw(p,n), r=(raw(p+vec2(.9,0.),n)+raw(p-vec2(.9,0.),n)+raw(p+vec2(0.,.9),n)+raw(p-vec2(0.,.9),n))*.25; c.rgb=clamp(c.rgb+(c.rgb-r.rgb)*.7,vec3(0.),vec3(c.a)); return c; }
   void main(){ vec2 g=vec2(${NET}), f=texture(uMove,vec3((vP/vec2(${PIC})*(g-1.)+.5)/g,uPair)).xy*uFar;
-    o=mix(pic(vP-f*uK,uPair),pic(vP+f*(1.-uK),uNext),uK); }`;
+    vec4 c=mix(pic(vP-f*uK,uPair),pic(vP+f*(1.-uK),uNext),uK);
+    /* page 2: the spheres in the front half of the ring stand before the cat, so it shows only faintly through their glass */
+    float k=1.; for(int i=0;i<10;i++) if(uBall[i].z>0.){ float d=distance(gl_FragCoord.xy,uBall[i].xy)-uBall[i].z; k=min(k,mix(uBall[i].w,1.,smoothstep(-1.,1.,d))); }
+    o=c*k; }`;
 
   function player(canvas, img, bin) {
     const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return null;
@@ -38,12 +41,12 @@
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); smooth(gl.TEXTURE_2D);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     const far = new Float32Array(bin, 0, N); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture()); gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RG8_SNORM, NET[0], NET[1], N, 0, gl.RG, gl.BYTE, new Int8Array(bin, N * 4)); smooth(gl.TEXTURE_2D_ARRAY);
-    const at = {}, U = (k) => at[k] || (at[k] = gl.getUniformLocation(prog, k)); gl.uniform1i(U('uPic'), 0); gl.uniform1i(U('uMove'), 1);
-    return (time) => {
+    const at = {}, U = (k) => at[k] || (at[k] = gl.getUniformLocation(prog, k)), balls = new Float32Array(40); gl.uniform1i(U('uPic'), 0); gl.uniform1i(U('uMove'), 1);
+    return (time, spheres) => {
       const t = ((time % CYCLE) + CYCLE) % CYCLE / BEAT, pair = Math.min(N - 1, Math.floor(t)), k = pair < N - 1 ? t - pair : ease(0, 1, (t - N + 1) / SEAM);
       gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1f(U('uPair'), pair); gl.uniform1f(U('uNext'), (pair + 1) % N); gl.uniform1f(U('uK'), k); gl.uniform1f(U('uFar'), far[pair]);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      balls.fill(0); spheres.forEach((b, i) => balls.set(b, i * 4)); gl.uniform4fv(U('uBall'), balls); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
   }
 
@@ -52,7 +55,7 @@
     const img = new Image(); img.src = 'art/astronaut.webp?v=2'; let bin;
     try { [bin] = await Promise.all([fetch('art/astronaut-move.bin?v=2').then((r) => { if (!r.ok) throw r.status; return r.arrayBuffer(); }), img.decode()]); } catch (err) { console.error('astronaut', err); return; }
     gsap.registerPlugin(ScrollTrigger);
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, hold = fall.querySelector('.fall-hold'), pages = ['#agents', '#world'].map((s) => document.querySelector(s)), view = fall.querySelector('.fall-window'), glass = fall.querySelector('.fall-glass');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, hold = fall.querySelector('.fall-hold'), pages = ['#agents', '#world'].map((s) => document.querySelector(s)), view = fall.querySelector('.fall-window');
     let canvas = document.createElement('canvas'), draw = null; canvas.className = 'fall-cat'; view.append(canvas);
     try { draw = player(canvas, img, bin); } catch (err) { console.error(err); }
     if (!draw) { const c = document.createElement('canvas'); c.className = 'fall-cat'; canvas.replaceWith(c); canvas = c; } /* no WebGL 2: the same journey with one drawing */
@@ -91,17 +94,17 @@
       spot = { x, y, turn: tilt.v + k * (1.3 * wave(t, 17.9, 1) + 0.7 * wave(t, 11.3, 3.2)) }; gsap.set(canvas, { x: x - heart[0], y: y - heart[1], rotation: spot.turn });
     }
     /* The body: the drawing that belongs to this point of the journey, plus the quiet floating that goes on at rest */
-    function frame() { if (draw && path) { draw(body + (calm ? 0 : gsap.ticker.time * IDLE)); behind(); } }
-    /* The spheres in the front half of the ring stand before the cat, so it shows only faintly through their glass. The round holes for that are cut out of .fall-glass, which lies on page 2 like the spheres:
-       however fast the page is scrolled, both move as one. (Cut out of the cat itself, which hangs still on the screen, they trailed after the spheres.) */
-    let holes = '';
-    function behind() {
-      const h = pages[0].offsetHeight, list = [];
-      for (const q of D.state.spheres) {
-        if (q.y > h) continue; const front = ease(-0.12, 0.25, q.depth); if (!front) continue;
-        list.push(`radial-gradient(circle at ${q.x.toFixed(1)}px ${q.y.toFixed(1)}px, rgb(0 0 0 / ${mix(1, mix(0.2, 0.05, q.sel), front).toFixed(3)}) ${(q.r - 0.5).toFixed(1)}px, #000 ${(q.r + 0.5).toFixed(1)}px)`);
+    function frame() {
+      if (!draw || !path) return; const spheres = [], page = pages[0].getBoundingClientRect();
+      if (page.bottom > 0) { /* the spheres in the canvas' own, turned coordinates */
+        const a = -spot.turn * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+        for (const q of D.state.spheres) {
+          if (q.y > page.height) continue; const front = ease(-0.12, 0.25, q.depth); if (!front) continue;
+          const dx = page.left + q.x - spot.x, dy = page.top + q.y - spot.y, x = dx * cos - dy * sin + heart[0], y = dx * sin + dy * cos + heart[1];
+          spheres.push([x * dpr, canvas.height - y * dpr, q.r * dpr, mix(1, mix(0.2, 0.05, q.sel), front)]);
+        }
       }
-      const now = list.join() || 'none'; if (now !== holes) glass.style.webkitMaskImage = glass.style.maskImage = holes = now;
+      draw(body + (calm ? 0 : gsap.ticker.time * IDLE), spheres);
     }
 
     /* Page 2 is held only from just before the cat arrives until just after it leaves; switching there moves nothing */
