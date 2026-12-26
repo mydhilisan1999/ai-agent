@@ -10,14 +10,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=447">
-<link rel="stylesheet" href="directory.css?v=447">
-<link rel="stylesheet" href="world.css?v=447">
-<link rel="stylesheet" href="call.css?v=447">
-<link rel="stylesheet" href="astronaut.css?v=447">
-<link rel="stylesheet" href="space.css?v=447">
-<link rel="stylesheet" href="layers.css?v=447">
-<link rel="stylesheet" href="foot.css?v=447">
+<link rel="stylesheet" href="style.css?v=457">
+<link rel="stylesheet" href="directory.css?v=457"><link rel="stylesheet" href="demo.css?v=457">
+<link rel="stylesheet" href="world.css?v=457">
+<link rel="stylesheet" href="call.css?v=457">
+<link rel="stylesheet" href="astronaut.css?v=457">
+<link rel="stylesheet" href="space.css?v=457">
+<link rel="stylesheet" href="layers.css?v=457">
+<link rel="stylesheet" href="foot.css?v=457">
 </head>
 <body>
 <a class="skip" href="#agents">Skip to content</a>
@@ -79,9 +79,43 @@
       <div class="pop-in">
         <button class="pop-close" type="button" aria-label="Close"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h1v1h1v1h1v1h1V2h1V1h1V0h1v1H6v1H5v1H4v1h1v1h1v1h1v1H6V6H5V5H4V4H3v1H2v1H1v1H0V6h1V5h1V4h1V3H2V2H1V1H0z"/></svg></button>
         <p class="pop-num"></p><h3 id="pop-name"></h3><p class="pop-role"></p>
-        <p class="pop-intro"></p><p class="pop-what"></p>
-        <h4>What it can do</h4><ul class="pop-can"></ul>
-        <div class="pop-do"><a class="pop-go" href="#call"></a><button class="pop-back" type="button">Back to agents</button></div>
+        <!-- The request for a live demo call: fields, choices and messages as in BeanOrbit's own form ("Talk to Priya"); demo.js runs it.
+             data-endpoint: a URL that takes a POST with the booking as JSON (the same fields as BeanOrbit's /api/schedule-call) and answers { "ok": true }. It must allow requests from this site.
+             While it is empty the form says openly that calls are not open yet, and sends nothing. -->
+        <form class="demo" id="demo" data-endpoint="" aria-labelledby="demo-title" novalidate>
+          <fieldset class="demo-fields">
+            <h4 id="demo-title">Book a live demo call</h4>
+            <p class="demo-lede"></p>
+            <div class="demo-field"><label for="demo-name">Name</label><input id="demo-name" name="name" autocomplete="name" placeholder="Your full name"><p class="demo-err" id="demo-name-error" hidden></p></div>
+            <div class="demo-field"><label for="demo-phone">Phone</label>
+              <div class="demo-phone"><span class="demo-pick"><select id="demo-country" name="country" aria-label="Country code"><option value="IN" data-dial="+91">IN +91</option><option value="AE" data-dial="+971">AE +971</option><option value="SA" data-dial="+966">SA +966</option><option value="QA" data-dial="+974">QA +974</option><option value="OM" data-dial="+968">OM +968</option><option value="KW" data-dial="+965">KW +965</option><option value="BH" data-dial="+973">BH +973</option><option value="US" data-dial="+1">US +1</option><option value="GB" data-dial="+44">GB +44</option><option value="AU" data-dial="+61">AU +61</option><option value="SG" data-dial="+65">SG +65</option><option value="MY" data-dial="+60">MY +60</option><option value="DE" data-dial="+49">DE +49</option></select><svg class="demo-chev" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1h1v1h1V1h1V0h2v1H6v1H5v1H4v1H3V3H2V2H1V1H0z"/></svg></span><input id="demo-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="98765 43210"></div>
+              <p class="demo-err" id="demo-phone-error" hidden></p></div>
+            <div class="demo-row">
+              <div class="demo-field"><label for="demo-email">Work email <span>(optional)</span></label><input id="demo-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com"><p class="demo-err" id="demo-email-error" hidden></p></div>
+              <div class="demo-field"><label for="demo-company">Company <span>(optional)</span></label><input id="demo-company" name="company" autocomplete="organization" placeholder="Company name"></div>
+            </div>
+            <div class="demo-field" role="radiogroup" aria-labelledby="demo-when-label"><p class="demo-label" id="demo-when-label">When should we call?</p>
+              <div class="demo-when"><label><input type="radio" name="mode" value="now" checked><span><svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h3v1h-3zM0 1h3v1h-3zM0 2h3v1h-3zM1 3h2v1h-2zM1 4h3v1h-3zM2 5h3v1h-3zM6 5h3v1h-3zM3 6h6v1h-6zM4 7h5v1h-5zM6 8h3v1h-3z"/></svg>Now</span></label><label><input type="radio" name="mode" value="later"><span><svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v1h-1zM6 0h1v1h-1zM0 1h9v1h-9zM0 2h1v1h-1zM8 2h1v1h-1zM0 3h9v1h-9zM0 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM2 5h2v1h-2zM8 5h1v1h-1zM0 6h1v1h-1zM2 6h2v1h-2zM8 6h1v1h-1zM0 7h1v1h-1zM8 7h1v1h-1zM0 8h9v1h-9z"/></svg>Pick a time</span></label></div>
+              <p class="demo-now">We'll call you within a few minutes.</p>
+              <div class="demo-later" hidden>
+                <div class="demo-cals" role="group" aria-label="Day"><div class="cal-top"><button class="cal-step" type="button" data-step="-1" aria-label="Previous month"><svg viewBox="0 0 4 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h1v2H3v1H2v1h1v1h1v2H3V6H2V5H1V4H0V3h1V2h1V1h1z"/></svg></button><span class="cal-month" aria-live="polite"></span><button class="cal-step" type="button" data-step="1" aria-label="Next month"><svg viewBox="0 0 4 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h1v1h1v1h1v1h1v1H3v1H2v1H1v1H0V5h1V4h1V3H1V2H0z"/></svg></button></div><div class="cal-week" aria-hidden="true"></div><div class="cal-days"></div></div>
+                <div class="demo-clock" role="group" aria-labelledby="demo-zone"><p class="demo-zone" id="demo-zone"></p><div class="clock-list"></div></div>
+              </div>
+              <p class="demo-err" id="demo-day-error" hidden></p></div>
+            <div class="demo-row demo-show">
+              <div class="demo-field"><label for="demo-scenario">Show me</label><span class="demo-pick"><select id="demo-scenario" name="scenario"><option value="lead">Lead qualification</option><option value="appointments">Appointments</option><option value="support">Customer support</option></select><svg class="demo-chev" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1h1v1h1V1h1V0h2v1H6v1H5v1H4v1H3V3H2V2H1V1H0z"/></svg></span></div>
+              <div class="demo-field"><label for="demo-lang">Language</label><span class="demo-pick"><select id="demo-lang" name="lang"><option>English</option><option>Hindi</option><option>Malayalam</option><option>Tamil</option></select><svg class="demo-chev" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1h1v1h1V1h1V0h2v1H6v1H5v1H4v1H3V3H2V2H1V1H0z"/></svg></span></div>
+            </div>
+          </fieldset>
+          <div class="demo-foot">
+            <label class="demo-agree"><input id="demo-consent" name="consent" type="checkbox"><span>I agree to be called by BeanOrbit and accept the <a href="https://beanorbit.com/privacy/" target="_blank" rel="noopener">privacy policy</a>. Calls may be recorded.</span></label>
+            <p class="demo-err" id="demo-consent-error" hidden></p>
+            <p class="demo-alert" role="alert" hidden></p>
+            <button class="demo-go" type="submit"><svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h3v1h-3zM0 1h3v1h-3zM0 2h3v1h-3zM1 3h2v1h-2zM1 4h3v1h-3zM2 5h3v1h-3zM6 5h3v1h-3zM3 6h6v1h-6zM4 7h5v1h-5zM6 8h3v1h-3z"/></svg><span>Call me now</span></button>
+          </div>
+        </form>
+        <div class="demo-done" hidden><span class="demo-mark"><svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path d="M8 1h1v1h-1zM7 2h2v1h-2zM0 3h1v1h-1zM6 3h2v1h-2zM0 4h2v1h-2zM5 4h2v1h-2zM1 5h2v1h-2zM4 5h2v1h-2zM2 6h3v1h-3zM3 7h1v1h-1z"/></svg></span><h4 tabindex="-1"></h4><p class="demo-at"></p><p class="demo-text"></p>
+          <div class="demo-acts"><a class="demo-cal" target="_blank" rel="noopener noreferrer" hidden><svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v1h-1zM6 0h1v1h-1zM0 1h9v1h-9zM0 2h1v1h-1zM8 2h1v1h-1zM0 3h9v1h-9zM0 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM2 5h2v1h-2zM8 5h1v1h-1zM0 6h1v1h-1zM2 6h2v1h-2zM8 6h1v1h-1zM0 7h1v1h-1zM8 7h1v1h-1zM0 8h9v1h-9z"/></svg>Add to calendar</a><button class="demo-go demo-close" type="button">Done</button></div></div>
       </div>
     </dialog>
   </section>
@@ -113,17 +147,17 @@
        data-demo      the address of the booking page
        data-whatsapp  the WhatsApp number, digits only, with country code
        While one is empty, its button says openly that it is not available yet (call.js). -->
-  <section class="call" id="call" aria-labelledby="call-title" data-endpoint="" data-demo="" data-whatsapp="">
+  <section class="call" id="call" aria-labelledby="call-title" data-endpoint="" data-demo="" data-whatsapp="916282182642">
     <canvas data-view="call" aria-hidden="true"></canvas>
     <div class="call-copy">
-      <h2 id="call-title" aria-label="Your next customer is calling. Let Nomi answer."><span class="call-line"><span data-pixel="YOUR NEXT|CUSTOMER|IS CALLING.">Your next customer is calling.</span></span> <span class="call-line"><span data-pixel="LET NOMI|ANSWER.">Let Nomi answer.</span></span></h2>
-      <p class="call-text">Let Nomi handle your incoming calls, communicate in multiple languages and help your business stay connected with every customer.</p>
+      <h2 id="call-title" aria-label="Your next customer is calling. Let us answer."><span class="call-line"><span data-pixel="YOUR NEXT|CUSTOMER|IS CALLING.">Your next customer is calling.</span></span> <span class="call-line"><span data-pixel="LET US|ANSWER.">Let us answer.</span></span></h2>
+      <p class="call-text">Let us handle your incoming calls, communicate in multiple languages and help your business stay connected with every customer.</p>
       <form class="call-form" id="call-form" novalidate>
         <div class="call-place"><span class="call-flag" aria-hidden="true"></span><b aria-hidden="true">+91</b><svg viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1h1v1h1V1h1V0h2v1H6v1H5v1H4v1H3V3H2V2H1V1H0z"/></svg>
           <select id="call-country" name="country" autocomplete="country" aria-label="Country and calling code"></select></div>
         <label class="sr" for="call-phone">Phone number</label>
         <input id="call-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="26" placeholder="Phone number" required aria-describedby="call-status">
-        <button class="call-go" type="submit"><span>Get a call from Nomi</span> <svg viewBox="0 0 10 9" aria-hidden="true"><path d="M6 0H4v1h1v1h1v1h1v1H0v1h7v1H6v1H5v1H4v1h2V8h1V7h1V6h1V5h1V4H9V3H8V2H7V1H6z"/></svg></button>
+        <button class="call-go" type="submit"><span>Get a call from us</span> <svg viewBox="0 0 10 9" aria-hidden="true"><path d="M6 0H4v1h1v1h1v1h1v1H0v1h7v1H6v1H5v1H4v1h2V8h1V7h1V6h1V5h1V4H9V3H8V2H7V1H6z"/></svg></button>
       </form>
       <p class="call-status" id="call-status" role="status"></p>
       <div class="call-more">
@@ -150,19 +184,20 @@
   </div>
 </main>
 
-<script src="scan.js?v=447"></script>
-<script src="hero.js?v=447"></script>
-<script src="wall.js?v=447"></script>
-<script src="main.js?v=447"></script>
-<script src="voice.js?v=447"></script>
-<script src="directory.js?v=447"></script>
-<script src="space.js?v=447"></script>
+<script src="scan.js?v=457"></script>
+<script src="hero.js?v=457"></script>
+<script src="wall.js?v=457"></script>
+<script src="main.js?v=457"></script>
+<script src="voice.js?v=457"></script>
+<script src="demo.js?v=457"></script>
+<script src="directory.js?v=457"></script>
+<script src="space.js?v=457"></script>
 <script src="lib/gsap.min.js"></script>
 <script src="lib/ScrollTrigger.min.js"></script>
-<script src="layers.js?v=447"></script><!-- before world.js: it turns off the smooth scrolling that ScrollTrigger must not find -->
-<script src="foot.js?v=447"></script>
-<script src="world.js?v=447"></script>
-<script src="call.js?v=447"></script>
-<script src="astronaut.js?v=447"></script>
+<script src="layers.js?v=457"></script><!-- before world.js: it turns off the smooth scrolling that ScrollTrigger must not find -->
+<script src="foot.js?v=457"></script>
+<script src="world.js?v=457"></script>
+<script src="call.js?v=457"></script>
+<script src="astronaut.js?v=457"></script>
 </body>
 </html>

@@ -9,33 +9,22 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
   const ease = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * v * (v * (v * 6 - 15) + 10); };
 
-  /* ---------- The agents. voice: the agent's recording, for example voice: 'voices/nomi.mp3' (mp3, m4a or wav). secs and shape: its length and its 64 bars, written down so that a voice is only downloaded when it is played; leave both out for a new recording and they are read from the file. Everything on the page follows this list: add one here and the counter, the dots and the carousel all know it. Icons are 7 x 7 bitmaps, one hex pair per row ---------- */
+  /* ---------- The agents. voice: the agent's recording, for example voice: 'voices/nomi.mp3' (mp3, m4a or wav). secs and shape: its length and its 64 bars, written down so that a voice is only downloaded when it is played; leave both out for a new recording and they are read from the file. Everything on the page follows this list: add one here and the counter, the dots and the carousel all know it. ---------- */
   const AGENTS = [
-    { name: 'Nomi', role: 'Personal Assistant', colour: '#b79bff', voice: 'voices/nomi.wav', secs: 20.0, shape: 'd5873ec4acb2c9cce76d5d831a99a395b9a68d7a98805e731a9892b1cdaab2576f1845b5e8fc9bb38c8e7c9087725d40a8bbfebd6b51d2ffc8cabc81827d5a33', line: 'Your everyday companion.', intro: 'Nomi looks after the small things that fill up a day.', what: 'It reads your calendar and inbox together, works out what needs you today, and handles the rest in the background.',
-      can: [['227f7f4155417f', 'Plans your day around your meetings'], ['7f41635549417f', 'Drafts replies for you to approve'], ['081c3e3e3e7f08', 'Reminds you at a useful moment']] },
-    { name: 'Atlas', role: 'Research Agent', colour: '#3f8cff', voice: 'voices/atlas.wav', secs: 18.5, shape: '759025b4c7b6b0c8b3a293641657edaeb5d4b09fac779591c098914012ffabbabf8d92927683a57c3c30d5aabcbdbc9d5b33d9b59ebab791b3b5a6ce88a1613f', line: 'Clear answers, with sources.', intro: 'Atlas turns an open question into a clear answer.', what: 'It reads widely, compares what it finds, and gives you a short summary with a link behind every claim.',
-      can: [['3c4242423c0301', 'Searches many sources at once'], ['77555555555577', 'Compares options side by side'], ['7c46415d415d7f', 'Writes summaries with sources']] },
-    { name: 'Pixel', role: 'Creative Agent', colour: '#ff9ecb', voice: 'voices/pixel.wav', secs: 21.3, shape: 'b3729ebcb5aac8d9c8d384172dddd4a7cef3c0caa1825117c9aeb3c9c1cce89343177cbba8ff798719aad0b6bcd9dcbec8c9a0688b1bb59df8e69cb7a4be7b4b', line: 'Rough idea in, first draft out.', intro: 'Pixel helps when the page is still blank.', what: 'Give it a rough idea and it returns several directions, then reworks the one you pick until it feels right.',
-      can: [['08081c7f1c0808', 'Suggests ideas and directions'], ['03070e1c387060', 'Writes and rewrites copy'], ['7f4151454f5f7f', 'Sketches layouts and visuals']] },
-    { name: 'Byte', role: 'Coding Agent', colour: '#35e4f2', voice: 'voices/byte.wav', secs: 21.6, shape: '988568a39f946016acc8d0e4d6bdadafb4c0ab8fb16d3942ffc9d2c8be9c7951b0c38dc0cb8f683f1ac4c0c79dd0bac1b6c9c6734f21c4bcc2b0aabc9baa6336', line: 'Writes, tests, explains code.', intro: 'Byte works through code the way a careful teammate would.', what: 'It reads the project first, makes the smallest change that solves the problem, and explains what it did.',
-      can: [['00142241221400', 'Builds features from a description'], ['221c7f1c7f1c22', 'Tracks down bugs and fixes them'], ['7f41514951477f', 'Runs tests and reports the results']] },
-    { name: 'Penny', role: 'Finance Agent', colour: '#ecd09a', voice: 'voices/penny.wav', secs: 17.4, shape: '61844857bdb49f826668535b907b949189a197946f63521419c7d7b59eb6bcb682745d131366ffd4d39d683a1e14149fc59ca4bc8a6fa587c683a67fa1582e1c', line: 'Keeps your numbers in order.', intro: 'Penny shows you where the money goes.', what: 'It sorts spending into clear groups, tracks budgets through the month, and tells you when something looks unusual.',
-      can: [['1c225d515d221c', 'Sorts expenses and receipts'], ['0105051515557f', 'Tracks budgets month by month'], ['081c1436367f77', 'Flags charges that look unusual']] },
-    { name: 'Scout', role: 'Planning Agent', colour: '#86efc0', voice: 'voices/scout.wav', secs: 21.0, shape: 'a49584ffbcc0bad39ace7c5d9fddb8b2e189a9c3d19e905cd9ecddb9baab85609b9be9d59fe8bdb8d0b1969d6088dbd5a5b9b0ccabb29819e3df8edce99cc670', line: 'From first idea to done.', intro: 'Scout breaks a big goal into steps you can start on.', what: 'It puts the steps in order, spots what depends on what, and adjusts the plan when a date moves.',
-      can: [['5f005f005f005f', 'Splits goals into small steps'], ['407e7e7e404040', 'Sets milestones and dates'], ['1c3e363e1c0808', 'Replans when things change']] },
-    { name: 'Echo', role: 'Support Agent', colour: '#ff9160', voice: 'voices/echo.wav', secs: 21.5, shape: 'd19686d297858d165bfdd6a6b59e8ee1c09b6e4713bda6e1c1b7cc9824aacfe29f925e14afc2adbaa0c48b919eb49d692f18d5ffd967b897b0cca78c95bc8144', line: 'Every customer gets a reply.', intro: 'Echo makes sure no customer is left waiting.', what: 'It answers the common questions from your own help pages, and passes the difficult ones to you with the whole story attached.',
-      can: [['7f4155417f3010', 'Answers common questions'], ['1c22494d41221c', 'Follows up on open requests'], ['081c3e7f1c1c1c', 'Passes tricky cases to a person']] },
-    { name: 'Lingo', role: 'Translation Agent', colour: '#c8f55a', voice: 'voices/lingo.wav', secs: 22.7, shape: 'b39c3aaf79aab2b056186cc0b4d3b4918a9f93b6bc897141189ac2caa1958ba24e19afb9ff6d54167fadb5b4a097a2989aab70511a9db2ec7aa081a584994c2d', line: 'Say it in any language.', intro: 'Lingo helps your words travel.', what: 'It translates for meaning rather than word by word, keeps your tone, and points out phrases that may not carry over.',
-      can: [['1c2a497f492a1c', 'Translates messages and documents'], ['047e0400103f10', 'Keeps your tone in both directions'], ['0103064c783000', 'Checks names, dates and terms']] },
-    { name: 'Sage', role: 'Learning Agent', colour: '#ff5566', voice: 'voices/sage.wav', secs: 19.4, shape: '7cad9a53b3b9ceaeb88c6791af97591488c8bbc3d2bbcf818f9cc4b5886f1523f7b8bb8ea2b28adc9c6a1481ffd2ccebb763c7bbade4bd84a0e291ccbca2654a', line: 'Learn anything, step by step.', intro: 'Sage teaches at the pace you need.', what: 'It finds out what you already know, explains the next piece in plain words, and comes back to the parts that did not stick.',
-      can: [['7749494949497f', 'Builds lessons around your goal'], ['3c42020c080008', 'Explains hard ideas simply'], ['08087f3e1c3622', 'Quizzes you and tracks progress']] },
-    { name: 'Quill', role: 'Notes Agent', colour: '#fff0d0', voice: 'voices/quill.wav', secs: 17.8, shape: 'ffc85eb2a48fdccebdbea4889592a7a791ac922deda5aeddd1aab8e5b2a44f28fbe2d299a7a2b3abddb7aedeb688c5a8c795528bfec3dbd1a0c8d799d08b7e2f', line: 'Meetings in, clear notes out.', intro: 'Quill remembers the meeting so you can take part in it.', what: 'It turns a long conversation into a short summary, with the decisions, the open questions and who is doing what.',
-      can: [['1c1c1c5d3e081c', 'Takes notes while you talk'], ['7f007c007f0078', 'Writes short, clear summaries'], ['7f41434569517f', 'Lists the actions and owners']] },
+    { name: 'Nomi', role: 'Personal Assistant', colour: '#b79bff', voice: 'voices/nomi.wav', secs: 20.0, shape: 'd5873ec4acb2c9cce76d5d831a99a395b9a68d7a98805e731a9892b1cdaab2576f1845b5e8fc9bb38c8e7c9087725d40a8bbfebd6b51d2ffc8cabc81827d5a33', line: 'Your everyday companion.' },
+    { name: 'Atlas', role: 'Research Agent', colour: '#3f8cff', voice: 'voices/atlas.wav', secs: 18.5, shape: '759025b4c7b6b0c8b3a293641657edaeb5d4b09fac779591c098914012ffabbabf8d92927683a57c3c30d5aabcbdbc9d5b33d9b59ebab791b3b5a6ce88a1613f', line: 'Clear answers, with sources.' },
+    { name: 'Pixel', role: 'Creative Agent', colour: '#ff9ecb', voice: 'voices/pixel.wav', secs: 21.3, shape: 'b3729ebcb5aac8d9c8d384172dddd4a7cef3c0caa1825117c9aeb3c9c1cce89343177cbba8ff798719aad0b6bcd9dcbec8c9a0688b1bb59df8e69cb7a4be7b4b', line: 'Rough idea in, first draft out.' },
+    { name: 'Byte', role: 'Coding Agent', colour: '#35e4f2', voice: 'voices/byte.wav', secs: 21.6, shape: '988568a39f946016acc8d0e4d6bdadafb4c0ab8fb16d3942ffc9d2c8be9c7951b0c38dc0cb8f683f1ac4c0c79dd0bac1b6c9c6734f21c4bcc2b0aabc9baa6336', line: 'Writes, tests, explains code.' },
+    { name: 'Penny', role: 'Finance Agent', colour: '#ecd09a', voice: 'voices/penny.wav', secs: 17.4, shape: '61844857bdb49f826668535b907b949189a197946f63521419c7d7b59eb6bcb682745d131366ffd4d39d683a1e14149fc59ca4bc8a6fa587c683a67fa1582e1c', line: 'Keeps your numbers in order.' },
+    { name: 'Scout', role: 'Planning Agent', colour: '#86efc0', voice: 'voices/scout.wav', secs: 21.0, shape: 'a49584ffbcc0bad39ace7c5d9fddb8b2e189a9c3d19e905cd9ecddb9baab85609b9be9d59fe8bdb8d0b1969d6088dbd5a5b9b0ccabb29819e3df8edce99cc670', line: 'From first idea to done.' },
+    { name: 'Echo', role: 'Support Agent', colour: '#ff9160', voice: 'voices/echo.wav', secs: 21.5, shape: 'd19686d297858d165bfdd6a6b59e8ee1c09b6e4713bda6e1c1b7cc9824aacfe29f925e14afc2adbaa0c48b919eb49d692f18d5ffd967b897b0cca78c95bc8144', line: 'Every customer gets a reply.' },
+    { name: 'Lingo', role: 'Translation Agent', colour: '#c8f55a', voice: 'voices/lingo.wav', secs: 22.7, shape: 'b39c3aaf79aab2b056186cc0b4d3b4918a9f93b6bc897141189ac2caa1958ba24e19afb9ff6d54167fadb5b4a097a2989aab70511a9db2ec7aa081a584994c2d', line: 'Say it in any language.' },
+    { name: 'Sage', role: 'Learning Agent', colour: '#ff5566', voice: 'voices/sage.wav', secs: 19.4, shape: '7cad9a53b3b9ceaeb88c6791af97591488c8bbc3d2bbcf818f9cc4b5886f1523f7b8bb8ea2b28adc9c6a1481ffd2ccebb763c7bbade4bd84a0e291ccbca2654a', line: 'Learn anything, step by step.' },
+    { name: 'Quill', role: 'Notes Agent', colour: '#fff0d0', voice: 'voices/quill.wav', secs: 17.8, shape: 'ffc85eb2a48fdccebdbea4889592a7a791ac922deda5aeddd1aab8e5b2a44f28fbe2d299a7a2b3abddb7aedeb688c5a8c795528bfec3dbd1a0c8d799d08b7e2f', line: 'Meetings in, clear notes out.' },
   ];
   const N = AGENTS.length,
     two = (n) => String(n).padStart(2, '0'), wrap = (n) => ((n % N) + N) % N;
   AGENTS.forEach((a) => { a.rgb = [1, 3, 5].map((i) => parseInt(a.colour.substr(i, 2), 16) / 255); });
-  const icon = (hex) => { let d = ''; for (let y = 0; y < 7; y++) { const row = parseInt(hex.substr(y * 2, 2), 16); for (let x = 0; x < 7; x++) if (row >> (6 - x) & 1) d += `M${x} ${y}h1v1h-1z`; } return `<svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path d="${d}"/></svg>`; };
   const letters = (el, text) => { el.innerHTML = `<span class="sr">${text}</span>` + window.NomiPixels(text); };
 
   const voice = window.NomiVoice($('.voice'), () => focusOn(active)); $('.voice').addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && moving && ring.target === null && !ring.drag && ring.risen) focusOn(active); }); /* the ring comes to rest for it */
@@ -160,18 +149,20 @@
   $('.dir-explore').addEventListener('click', () => { if (!box.open) open(); });
 
   /* ---------- Popup ---------- */
-  function open() {
-    const a = AGENTS[active]; inside = false;
-    $('.pop-num').textContent = `${two(active + 1)} / ${two(N)}`; letters($('#pop-name'), a.name.toUpperCase()); $('.pop-role').textContent = a.role;
-    $('.pop-intro').textContent = a.intro; $('.pop-what').textContent = a.what;
-    $('.pop-can').innerHTML = a.can.map(([i, t]) => `<li>${icon(i)}<span>${t}</span></li>`).join('');
-    $('.pop-go').textContent = `Get started with ${a.name}`;
-    box.showModal(); box.scrollTop = 0;
+  function open(who = active) { /* who: the agent, the one at the front if it is left out */
+    const a = AGENTS[who]; inside = false;
+    $('.pop-num').textContent = `${two(who + 1)} / ${two(N)}`; letters($('#pop-name'), a.name.toUpperCase()); $('.pop-role').textContent = a.role;
+    box.style.setProperty('--tone', a.colour); box.showModal(); box.scrollTop = 0; window.NomiDemo.open(a.name); /* the form in it: demo.js */
   }
   let downOut = false; const outside = (e) => { const r = box.getBoundingClientRect(); return e.target === box && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
   box.addEventListener('pointerdown', (e) => { downOut = outside(e); });
   box.addEventListener('click', (e) => { if (downOut && outside(e)) box.close(); });
-  root.querySelectorAll('.pop-close, .pop-back, .pop-go').forEach((b) => b.addEventListener('click', () => box.close()));
+  $('.pop-close').addEventListener('click', () => box.close());
+  let deck = [], shown = -1; /* "Book a demo" (call.js): the card of a random agent. All of them have a turn before one comes back, and never the same one twice in a row */
+  function openRandom() {
+    if (box.open) return; if (!deck.length) { deck = AGENTS.map((_, i) => i); for (let i = N - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; } if (deck[N - 1] === shown) deck.reverse(); }
+    open(shown = deck.pop());
+  }
   box.addEventListener('close', () => { inside = false; wake(); });
 
   /* ---------- Layout: where the ring goes on this screen ---------- */
@@ -335,5 +326,5 @@
     if (r > 0.7) watched = true; else if (!visible) { if (watched && !still) { ring.risen = false; ring.intro = null; } watched = false; } wake();
   }, { threshold: [0, 0.1, 0.3, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 1] }).observe(root);
   document.addEventListener('visibilitychange', wake);
-  window.NomiDirectory = { draw, get state() { return { active: AGENTS[active].name, pos, speed, rolling: moving, hot, lit: hot > 0 ? AGENTS[lit].name : null, layout: L, scale, spheres: AGENTS.map((a, i) => ({ name: a.name, ...place(i) })) }; } };
+  window.NomiDirectory = { draw, openRandom, get state() { return { active: AGENTS[active].name, pos, speed, rolling: moving, hot, lit: hot > 0 ? AGENTS[lit].name : null, layout: L, scale, spheres: AGENTS.map((a, i) => ({ name: a.name, ...place(i) })) }; } };
 })();

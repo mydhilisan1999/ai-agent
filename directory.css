@@ -64,24 +64,13 @@
 .dir-pop[open] { animation: pop-in .28s cubic-bezier(.2, .7, .2, 1); }
 @keyframes pop-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
 .pop-in { padding: 34px 36px 32px; }
-.pop-close { position: absolute; right: 18px; top: 18px; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 1px solid rgb(255 255 255 / .22); border-radius: 50%; background: rgb(255 255 255 / .05); }
+.pop-close { position: absolute; z-index: 2; right: 18px; top: 18px; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 1px solid rgb(255 255 255 / .22); border-radius: 50%; background: rgb(255 255 255 / .05); }
 .pop-close:hover { background: #ececec; color: #080808; }
 .pop-close svg { width: 12px; fill: currentColor; }
 .pop-num { display: flex; align-items: center; gap: 10px; color: var(--dim); font-size: 14px; }
 .pop-num::before { content: ""; width: 8px; height: 8px; background: var(--tone); }
 #pop-name { --px: 34px; margin: 14px 0 10px; }
 .pop-role { color: var(--dim); font-size: 14px; text-transform: uppercase; }
-.pop-intro { margin-top: 22px; padding-top: 22px; border-top: 1px solid rgb(255 255 255 / .14); font-size: 18px; font-weight: 500; text-wrap: pretty; }
-.pop-what { margin-top: 8px; color: #c2c2c2; text-wrap: pretty; }
-.pop-in h4 { margin: 24px 0 4px; font-size: 15px; font-weight: 600; }
-.pop-can li { display: flex; align-items: center; gap: 16px; padding: 11px 0; border-bottom: 1px solid rgb(255 255 255 / .1); }
-.pop-can svg { flex: none; width: 21px; height: 21px; fill: #dcdcdc; }
-.pop-do { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
-.pop-do > * { flex: 1 1 auto; min-height: 48px; padding: 11px 20px; border: 1px solid #ececec; border-radius: 14px; text-align: center; text-decoration: none; font-weight: 600; }
-.pop-go { background: #ececec; color: #080808; }
-.pop-go:hover { background: #fff; }
-.pop-back { flex-grow: 0; border-color: rgb(255 255 255 / .28); background: none; font-weight: 500; }
-.pop-back:hover { border-color: #ececec; }
 
 /* No WebGL 2: a plain ring and paw, and everything still works */
 .directory.flat { background: #0b0b0b; }
@@ -120,6 +109,5 @@
   .dir-dots { translate: 0 -9px; }
   .dir-tail { position: absolute; left: 0; right: 0; bottom: 12px; justify-content: center; pointer-events: none; font-size: 12.5px; }
   .pop-in { padding: 26px 22px 22px; }
-  .pop-do > * { flex: 1 1 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .dir-pop[open] { animation: none; } }

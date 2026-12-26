@@ -1,7 +1,8 @@
 /* The foot of the site: BeanOrbit, who make Nomi. Black like pages 2 and 3, in their lettering */
 /* It begins with a clean edge, and a white cat looks over the middle of it */
-.foot-cat { position: absolute; left: 50%; bottom: 100%; width: clamp(170px, 17vw, 300px); height: auto; margin-bottom: -1px; transform: translateX(-50%); pointer-events: none; }
+.foot-cat { position: absolute; left: 50%; bottom: 100%; width: clamp(180px, 17vw, 300px); width: round(clamp(180px, 17vw, 300px), 60px); height: auto; margin-bottom: -1px; transform: translateX(-50%); pointer-events: none; }
 .foot-cat img { display: block; width: 100%; height: auto; }
+.foot-cat canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; } /* 60 pixels across (foot.js), so a width in steps of 60 keeps them all the same size */
 /* An eye is the window its pupil moves in (foot.js). The numbers are places in the 900 x 576 px picture */
 .foot-eye { position: absolute; left: 28.78%; top: 57.99%; width: 12.67%; height: 18.75%; overflow: hidden; border-radius: 50%; }
 .foot-eye i { position: absolute; left: 8.77%; top: 1.85%; width: 87.72%; height: 92.59%; background: url(art/pupils.webp) 0 0 / 200% 100% no-repeat; }

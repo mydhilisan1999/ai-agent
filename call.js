@@ -44,7 +44,7 @@
 
   const say = (text, wrong = false) => { status.textContent = text; form.classList.toggle('wrong', wrong); if (wrong) phone.setAttribute('aria-invalid', 'true'); else phone.removeAttribute('aria-invalid'); };
   let busy = false; const label = go.querySelector('span'), idle = label.textContent;
-  const wait = (on) => { busy = on; go.setAttribute('aria-disabled', on); form.setAttribute('aria-busy', on); phone.readOnly = on; label.textContent = on ? 'Asking Nomi to call' : idle; };
+  const wait = (on) => { busy = on; go.setAttribute('aria-disabled', on); form.setAttribute('aria-busy', on); phone.readOnly = on; label.textContent = on ? 'Requesting your call' : idle; };
   pick.addEventListener('change', () => { show(); if (!busy) say(''); });
   phone.addEventListener('input', () => { if (form.classList.contains('wrong') || status.textContent) say(''); });
   form.addEventListener('submit', async (e) => {
@@ -52,18 +52,19 @@
     const n = read(); if (n.id && n.id !== pick.value) { pick.value = n.id; show(); }
     if (n.error) { say(n.error, true); phone.focus(); return; }
     phone.value = n.digits; const url = page.dataset.endpoint;
-    if (!url) { say(`${n.full} looks right, but calls from Nomi are not open yet. Your number was not saved.`); return; }
+    if (!url) { say(`${n.full} looks right, but calls from us are not open yet. Your number was not saved.`); return; }
     const body = new FormData(); body.set('phone', n.full); body.set('country', n.id.toUpperCase());
     const stop = new AbortController(), late = setTimeout(() => stop.abort(), 20000); wait(true); say('');
-    try { const r = await fetch(url, { method: 'POST', body, signal: stop.signal }); if (!r.ok) throw 0; phone.value = ''; say(`Your request is in. Nomi will call ${n.full}.`); }
+    try { const r = await fetch(url, { method: 'POST', body, signal: stop.signal }); if (!r.ok) throw 0; phone.value = ''; say(`Your request is in. We will call ${n.full}.`); }
     catch { say('The call could not be requested. Check your connection and try again.', true); }
     clearTimeout(late); wait(false);
   });
 
-  /* ---------- Book a demo, WhatsApp: real links once they have an address ---------- */
+  /* ---------- Book a demo: the call card of a random agent (directory.js), or the address in data-demo. WhatsApp: a real link to the number in data-whatsapp ---------- */
   page.querySelectorAll('[data-link]').forEach((b) => {
-    const kind = b.dataset.link, to = page.dataset[kind], href = to && (kind === 'whatsapp' ? 'https://wa.me/' + to.replace(/\D/g, '') : to);
-    if (!href) { b.addEventListener('click', () => { if (!busy) say(kind === 'demo' ? 'Demo booking is not open yet.' : 'The WhatsApp chat is not open yet.'); }); return; }
+    const kind = b.dataset.link, to = page.dataset[kind], href = to && (kind === 'whatsapp' ? `https://wa.me/${to.replace(/\D/g, '')}?text=${encodeURIComponent("Hi, I'd like to get in touch with BeanOrbit")}` : to);
+    if (!href && kind === 'demo') { b.setAttribute('aria-haspopup', 'dialog'); b.addEventListener('click', () => window.NomiDirectory.openRandom()); return; }
+    if (!href) { b.addEventListener('click', () => { if (!busy) say('The WhatsApp chat is not open yet.'); }); return; }
     const a = document.createElement('a'); a.className = b.className; a.href = href; a.innerHTML = b.innerHTML; if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; } b.replaceWith(a);
   });
 
