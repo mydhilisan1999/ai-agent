@@ -5,11 +5,8 @@
 .directory .dir-gl { position: absolute; inset: 0; }
 
 .dir-head { position: absolute; z-index: 1; left: 0; right: 0; top: calc(46 * var(--u)); text-align: center; pointer-events: none; font-size: clamp(14px, calc(18.5 * var(--u)), 22px); color: #c4c4c4; }
-.dir-label, .dir-range { color: var(--dim); font-size: clamp(12px, calc(14.5 * var(--u)), 16px); text-transform: uppercase; }
 .dir-head h2 { --px: clamp(36px, calc(66 * var(--u)), 84px); display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--px) * .22) calc(var(--px) * .62); margin: 0 0 calc(24 * var(--u)); color: #f2f2f2; }
 .directory h2 svg + svg { margin-top: 0; }
-.dir-label { position: absolute; left: var(--edge); top: 0; }
-.dir-range { position: absolute; right: var(--edge); top: calc(46 * var(--u)); }
 
 /* The only sphere that takes the pointer is the one in front. clip-path keeps the corners of its box out of it */
 .dir-orb { position: absolute; z-index: 1; left: var(--orb-x, 50%); top: var(--orb-y, 55%); width: var(--orb, 240px); height: var(--orb, 240px); translate: -50% -50%; padding: 0; border: 0; border-radius: 50%; clip-path: circle(50%); background: none; -webkit-tap-highlight-color: transparent; }
@@ -87,7 +84,7 @@
 /* Tablets and small windows: the name and the sound bar stand above the bottom line, with Explore between */
 @media (max-width: 899px) {
   .directory { --foot: 72px; min-height: 700px; }
-  .dir-range, .dir-label, .dir-hint, .dir-track { display: none; }
+  .dir-hint, .dir-track { display: none; }
   .dir-head { top: 34px; font-size: 15px; }
   .dir-head h2 { --px: min(5.1vw, 5svh); margin: 14px 0 16px; }
   .dir-card { top: auto; bottom: calc(var(--foot) + 80px); gap: 16px; }

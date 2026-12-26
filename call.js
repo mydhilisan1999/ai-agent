@@ -68,6 +68,21 @@
     const a = document.createElement('a'); a.className = b.className; a.href = href; a.innerHTML = b.innerHTML; if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; } b.replaceWith(a);
   });
 
+  /* A link brings the section to the middle of the screen. One taller than the screen gives up some of the empty space above its words, never the words */
+  const centre = () => { const top = parseFloat(getComputedStyle(page.querySelector(".call-copy")).paddingTop); page.style.scrollMarginTop = Math.round(Math.max(24 - top, (innerHeight - page.offsetHeight) / 2)) + "px"; };
+  new ResizeObserver(centre).observe(page); addEventListener("resize", centre);
+  /* The glide there passes the held page 3 and can be cut short on the way: then it goes on, unless the visitor has taken over */
+  let trip = 0; const leave = () => { clearInterval(trip); };
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(type, leave, { passive: true, capture: true });
+  addEventListener('click', (e) => {
+    if (!e.target.closest || !e.target.closest('a[href^="#"]')) return; leave(); if (!e.target.closest('a[href="#call"]')) return;
+    let y = -1, n = 0; trip = setInterval(() => {
+      const still = Math.abs(scrollY - y) < 1, off = page.getBoundingClientRect().top - parseFloat(page.style.scrollMarginTop || 0); y = scrollY;
+      if (still && Math.abs(off) > 3) scrollTo({ top: y + off, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      if (++n > 20) leave();
+    }, 200);
+  });
+
   /* ---------- The entrance ---------- */
   if (!gsap || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const lines = page.querySelectorAll('.call-line > span'), rest = ['.call-text', '.call-form', '.call-status', '.call-more'];
